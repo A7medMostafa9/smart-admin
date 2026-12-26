@@ -1268,7 +1268,7 @@
   }
   function trialStatus(id, st) {
     callApi('action=trialSave&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id) + '&status=' + encodeURIComponent(st),
-      function (res) { if (!res || !res.ok) { toast('مش قادر أغيّر الحالة: ' + ((res && (res.error || res.err)) || '')); return; } loadTrials(); },
+      function (res) { if (!res || !res.ok) { toast('مش قادر أغيّر الحالة: ' + ((res && (res.error || res.err)) || '')); return; } loadTrials(); reconcile(); },
       function (err) { toast('مش قادر أغيّر الحالة: ' + err); });
   }
   function trialExtendAsk(id, el) {
@@ -1345,7 +1345,7 @@
         if (el) el.disabled = false;
         if (!res || !res.ok) { STATE.trErr = 'مش قادر أحذف: ' + ((res && (res.error || res.err)) || ''); render(); return; }
         STATE.trConfirm = 0; STATE.trErr = '';
-        loadTrials();
+        loadTrials(); reconcile();
       },
       function (err) { if (el) el.disabled = false; STATE.trErr = 'مش قادر أحذف: ' + err; render(); });
     }
@@ -1828,14 +1828,23 @@
   }
   function trashRestore(kind, key) {
     var T = encodeURIComponent(TOKEN);
+    // نشيله من السلة والعدّاد ينقص في نفس اللحظة، ولو النداء فشل نرجّعه
+    var _removed = (STATE.trash || []).filter(function (y) { return String(y.key) === String(key) && y.kind === kind; })[0];
+    STATE.trash = (STATE.trash || []).filter(function (y) { return !(String(y.key) === String(key) && y.kind === kind); });
+    render();
     var q = kind === 'device' ? ('action=adminHide&token=' + T + '&deviceCode=' + encodeURIComponent(key) + '&show=1')
       : kind === 'request' ? ('action=requestAction&token=' + T + '&requestNumber=' + encodeURIComponent(key) + '&do=restore')
         : ('action=trialRestore&token=' + T + '&id=' + encodeURIComponent(key));
     callApi(q, function (res) {
-      if (!res || !res.ok) { toast('مش قادر أرجّع: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+      if (!res || !res.ok) {
+        if (_removed) { STATE.trash.push(_removed); render(); }
+        toast('مش قادر أرجّع: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return;
+      }
+      STATE.trash = (STATE.trash || []).filter(function (y) { return String(y.key) !== String(key); });
+      render();
       toast('اترجّع لقسمه');
       loadTrash(); load(); loadTrials(); loadRequests();
-    }, function (err) { toast('مش قادر أرجّع: ' + err); });
+    }, function (err) { if (_removed) { STATE.trash.push(_removed); render(); } toast('مش قادر أرجّع: ' + err); });
   }
   function trashPurge(kind, key, label) {
     uiConfirm({
@@ -1848,8 +1857,10 @@
             : ('action=trialPurge&token=' + T + '&id=' + encodeURIComponent(key));
         callApi(q, function (res) {
           if (!res || !res.ok) { toast('مش قادر أحذف نهائي: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+          STATE.trash = (STATE.trash || []).filter(function (y) { return String(y.key) !== String(key); });
+          render();
           toast('اتحذف نهائي');
-          loadTrash();
+          loadTrash(); load(); loadTrials(); loadRequests();
         }, function (err) { toast('مش قادر أحذف نهائي: ' + err); });
       }
     });
@@ -1920,7 +1931,14 @@
     }
     var before = device.status;
     var t0 = Date.now();
-    if (action === 'delete') STATE.devices = STATE.devices.filter(function (d) { return !(d.deviceCode === code && d.program === STATE.tab); });
+    if (action === 'delete') {
+      STATE.devices = STATE.devices.filter(function (d) { return !(d.deviceCode === code && d.program === STATE.tab); });
+      // الصف يظهر في السلة والعدّاد يزيد في نفس اللحظة قبل ما الرد يوصل
+      STATE.trash = (STATE.trash || []).filter(function (x) { return String(x.key).toUpperCase() !== String(code).toUpperCase(); });
+      STATE.trash.push({ kind: 'device', kl: 'جهاز', key: code, name: device.deviceName || device.company || '', code: code, program: device.program, at: new Date().toISOString(), note: '' });
+      STATE.hiddenRaw = (STATE.hiddenRaw || []).concat([code]);
+      render();
+    }
     else if (action === 'approve' || action === 'resume') device.status = 'active';
     else if (action === 'stop') device.status = 'stopped';
     STATE.busy = STATE.busy || {};
@@ -1931,7 +1949,11 @@
     var runner = api();
     if (!runner) return;
     function undo() {
-      if (action === 'delete') STATE.devices.push(device);
+      if (action === 'delete') {
+        STATE.devices.push(device);
+        STATE.trash = (STATE.trash || []).filter(function (x) { return !(String(x.key).toUpperCase() === String(code).toUpperCase() && x.kind === 'device'); });
+        STATE.hiddenRaw = (STATE.hiddenRaw || []).filter(function (c) { return String(c).toUpperCase() !== String(code).toUpperCase(); });
+      }
       else device.status = before;
       if (STATE.busy) delete STATE.busy[code];
       patchRow(code);
@@ -2001,11 +2023,13 @@
   function reconcile(ms) {
     clearTimeout(_reconT);
     _reconT = setTimeout(function () {
-      // بعد أي إجراء: نعيد قراءة القوايم والإحصاءات وسلة المحذوفات من السيرفر،
+      // بعد أي إجراء: نعيد قراءة كل القوايم والإحصاءات وسلة المحذوفات من السيرفر فورًا،
       // من غير ما نغيّر التاب ولا الفلاتر ولا مكان الصفحة
       load();
+      loadTrials();
+      loadRequests();
       loadTrash();
-    }, ms || 500);
+    }, ms || 0);
   }
   // مزامنة بين التطبيق والويب: أي رجوع للصفحة بيسحب الحالة الحقيقية من السيرفر (بحد أدنى 5 ثواني بين السحبات).
   function refreshAll(force) {
@@ -2080,24 +2104,31 @@
     if (!runner) return;
     runner.withSuccessHandler(function (res) {
       if (!res || !res.ok) { if (el) el.disabled = false; toast('مش قادر أنفذ: ' + (res && res.error)); return; }
-      loadRequests();
+      loadRequests(); reconcile();
     }).withFailureHandler(function (err) { if (el) el.disabled = false; toast('مش قادر أنفذ: ' + err); }).requestAction(TOKEN, num, action);
     }
   }
 
+  var _polling = false;
   function softRefresh() {
     var a = document.activeElement;
     if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return;
     if (document.getElementById('app').style.display === 'none') return;
+    if (_polling) return;
+    _polling = true;
+    var done = function () { _polling = false; };
+    // سحب واحد بيغطي كل حاجة: أجهزة + إحصاءات + سلة + عملاء + طلبات
     load();
     loadTrials();
     loadRequests();
+    loadTrash();
+    setTimeout(done, 1500);
   }
   var _lastM = null;
   window.addEventListener('resize', function () {
     if (STATE.view === 'devices' || STATE.view === 'trial-requests') render();
   });
-  setInterval(softRefresh, 60000);
+  setInterval(softRefresh, 10000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) softRefresh(); });
 
   if (TOKEN) {
