@@ -320,7 +320,7 @@
     html.inapp .nav a .cnt{display:none}
     html.inapp .main{padding:8px 7px 14px}
 
-    /* === جدول طلبات التجربة: أعمدة مضبوطة عشان ييجي في الشاشة من غير سكرول === */
+    /* === جدول الطلبات التسويقية: أعمدة مضبوطة عشان ييجي في الشاشة من غير سكرول === */
     .tablewrap table.req th:nth-child(9),.tablewrap table.req td:nth-child(9){width:96px;min-width:96px;padding-left:2px;padding-right:2px}
     .tablewrap table.req th:last-child,.tablewrap table.req td.acts{width:96px;min-width:96px;max-width:96px}
     /* === عمود الأزرار: قاعدة واحدة محسوبة === */
@@ -572,7 +572,12 @@
    <main class="main">
     <div class="top" style="margin-bottom:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
       <div><h1 class="ptitle" id="ptitle">لوحة التحكم</h1><div class="psub" id="psub">نظرة سريعة على الأجهزة والطلبات</div></div>
-      <div style="display:flex;align-items:center;gap:6px">
+      <div style="display:flex;align-items:center;gap:6px;position:relative">
+        <button class="out" id="bellBtn" onclick="toggleBell(event)" title="إشعارات" aria-label="إشعارات" style="display:none;position:relative">
+          <svg viewBox="0 0 24 24" style="width:15px;height:15px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round"><path d="M6 9a6 6 0 1112 0c0 4 1.6 5.4 2 6H4c.4-.6 2-2 2-6z"/><path d="M9.6 19a2.6 2.6 0 004.8 0"/></svg>
+          <span id="bellCount" style="position:absolute;top:-5px;inset-inline-end:-5px;min-width:17px;height:17px;border-radius:9px;background:#ff7a66;color:#08131a;font-size:10.5px;font-weight:700;line-height:17px;text-align:center;padding:0 4px">0</span>
+        </button>
+        <div id="bellMenu" style="display:none;position:absolute;top:38px;inset-inline-end:0;z-index:60;background:#0b2431;border:1px solid #17465a;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.5);min-width:250px;overflow:hidden"></div>
         <button class="out" id="verBtn" onclick="openVersion()" title="الإصدار" aria-label="الإصدار"><svg viewBox="0 0 24 24" style="width:13px;height:13px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.9"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.1"/></svg><span class="vlbl">الإصدار</span></button>
         <button class="out" onclick="logout()" title="خروج — بيمسح التوكن من المتصفح">خروج</button>
       </div>
@@ -1196,7 +1201,7 @@
       var t = (STATE.trials || []).filter(function (x) { return String(x.id) === String(id); })[0] || {};
       var rows = (res.codes || []).map(function (c) {
         if (c.type === 'move') {
-          var fromL = { requests: 'طلبات التجربة', trials: 'العملاء التجريبيين', awaiting: 'مستني كود الجهاز' }[c.from] || c.from || '';
+          var fromL = { requests: 'الطلبات التسويقية', trials: 'العملاء التجريبيين', awaiting: 'مستني كود الجهاز' }[c.from] || c.from || '';
           var toL = { trials: 'العملاء التجريبيين', devices: 'أجهزتي' }[c.to] || c.to || '';
           return '<div class="lgrow"><div class="lgt"><b>نقل: ' + esc(fromL) + ' → ' + esc(toL) + '</b><span class="muted">' + fmtDT(c.at) + '</span></div>'
             + '<div class="lgc"><span class="chip act">اتنقل</span></div></div>';
@@ -1455,8 +1460,8 @@
   }
   function renderNav() {
     var items = [['dash', 'لوحة التحكم', IC.dash, ''], ['devices', 'أجهزتي', IC.devices, STATE.devices.length],
-                 ['trial-requests', 'الطلبات التسويقية', IC.req, (STATE.requests || []).length],
-                 ['trials', 'العملاء التجريبيين', IC.trials, (STATE.trials || []).length],
+                 ['trial-requests', 'الطلبات التسويقية', IC.req, (STATE.requests || []).filter(function (r) { return r.status !== 'تم'; }).length],
+                 ['trials', 'العملاء التجريبيين', IC.trials, (STATE.trials || []).filter(function (t) { return (t.status || 'trial') === 'awaiting'; }).length],
                  ['gen', 'مولّد أكواد يدوي', IC.gen, ''],
                  ['trash', 'سلة المحذوفات', IC.trash, ((STATE.trash || []).length || (STATE.hiddenRaw || []).length)]];
     document.getElementById('nav').innerHTML = items.map(function (it) {
@@ -1547,7 +1552,7 @@
     var ds = document.getElementById('dashsum');
     if (ds) {
       ds.innerHTML = '<div class="sumcard"><div class="sumhd">الأجهزة حسب البرنامج</div>' + (per || '<div class="drowsum"><span>مفيش برامج</span><b>0</b></div>') + '</div>'
-        + '<div class="sumcard"><div class="sumhd">طلبات التجربة</div>'
+        + '<div class="sumcard"><div class="sumhd">الطلبات التسويقية</div>'
         + '<div class="drowsum"><span>لسه جديدة</span><b>' + fresh + '</b></div>'
         + '<div class="drowsum"><span>اتواصل معاه</span><b>' + (reqs.length - fresh) + '</b></div></div>';
       ds.style.display = 'block';
@@ -1570,6 +1575,7 @@
     document.body.setAttribute('data-view', STATE.view || 'dash');
     renderWarn();
     renderNav();
+    renderBell();
     showGen(STATE.view === 'gen');
     var _fl=document.getElementById("flt"), _sw=_fl?_fl.parentNode:null;
     if(_sw) _sw.style.display = (STATE.view==="dash" || STATE.view==="gen" || STATE.view==="trials") ? "none" : "";
@@ -1664,6 +1670,35 @@
     }).withFailureHandler(function (e) { STATE.revWarn.err = String(e); render(); })
       .adminAction(TOKEN, v.program, v.code, v.action);
   }
+  function bellData() {
+    var newReq = (STATE.requests || []).filter(function (r) { return r.status !== 'تم'; }).length;
+    var newCust = (STATE.trials || []).filter(function (t) { return (t.status || 'trial') === 'awaiting'; }).length;
+    var inTrash = (STATE.trash || []).length || (STATE.hiddenRaw || []).length;
+    return { req: newReq, cust: newCust, trash: inTrash, total: newReq + newCust + inTrash };
+  }
+  function renderBell() {
+    var btn = document.getElementById('bellBtn'), cnt = document.getElementById('bellCount'), menu = document.getElementById('bellMenu');
+    if (!btn || !cnt || !menu) return;
+    var b = bellData();
+    if (!b.total) { btn.style.display = 'none'; menu.style.display = 'none'; return; }
+    btn.style.display = '';
+    cnt.textContent = b.total;
+    var line = function (txt, go) {
+      return '<div onclick="' + go + '" style="padding:10px 14px;font-size:12.5px;border-top:1px solid #123243;cursor:pointer;color:#e8f6fb">' + txt + '</div>';
+    };
+    var rows = '';
+    if (b.req) rows += line(b.req + ' طلبات تسويقية جديدة', 'pick(\'trial-requests\');closeBell()');
+    if (b.cust) rows += line(b.cust + ' عميل جديد', 'pick(\'trials\');closeBell()');
+    if (b.trash) rows += line(b.trash + ' في السلة', 'pick(\'trash\');closeBell()');
+    menu.innerHTML = '<div style="padding:10px 14px;font-size:12px;color:#9fc2cf">محتاج نظرة</div>' + rows;
+  }
+  function toggleBell(e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    var m = document.getElementById('bellMenu');
+    if (m) m.style.display = (m.style.display === 'none' || !m.style.display) ? 'block' : 'none';
+  }
+  function closeBell() { var m = document.getElementById('bellMenu'); if (m) m.style.display = 'none'; }
+  document.addEventListener('click', function () { closeBell(); });
   function stat(value, label) { return '<div class="stat"><b>' + value + '</b><span>' + label + '</span></div>'; }
   var BI = {
     pause: '<svg viewBox="0 0 24 24"><rect x="7" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/></svg>',
