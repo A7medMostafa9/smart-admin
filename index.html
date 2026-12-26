@@ -465,12 +465,16 @@
     /* === تاب العملاء التجريبيين === */
     #cards.trials{display:none}
     .tablewrap table.trials{width:100%}
-    .tablewrap table.trials th,.tablewrap table.trials td{padding:6px 4px;font-size:11px}
-    .tablewrap table.trials th:last-child,.tablewrap table.trials td.acts{width:auto;min-width:172px}
-    .tablewrap table.trials td.acts .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+    .tablewrap table.trials th,.tablewrap table.trials td{padding:6px 2px;font-size:11px}
+    .tablewrap table.trials th:last-child,.tablewrap table.trials td.acts{width:auto;min-width:150px}
+    .tablewrap table.trials td.acts .btns{display:flex;flex-wrap:nowrap;gap:5px;justify-content:center;align-items:center}
+    .tablewrap table.trials td.acts .btns .ibtn{padding:4px 5px}
+    .tablewrap table.trials td.acts .btns:has(input){flex-wrap:wrap;gap:4px}
+    .tablewrap table.trials td.acts .btns input{width:100%;min-width:0;flex:1 1 100%}
+    .tablewrap table.trials td .cname{font-size:11.5px}
     .tablewrap table.trials td.acts .btns button{padding:5px 7px;font-size:10.5px;white-space:nowrap}
     .tablewrap table.trials td.acts .btns input{height:26px;min-width:44px;width:44px;padding:0 2px;text-align:center;font-size:11px}
-    .tablewrap table.trials .code{font-size:10px}
+    .tablewrap table.trials .code{font-size:9px;letter-spacing:-.2px}
     @media (max-width:640px){
       .tablewrap table.trials{display:none}
       #cards.trials{display:block!important}
@@ -513,6 +517,9 @@
     .gcheck input{width:auto}
     .ggen{width:100%;height:46px;font-size:15px}
     .gout-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+    .cname{color:#e8f6fb;cursor:pointer;border-bottom:1px dashed #2f6b84;text-decoration:none}
+    .cname:hover{color:#7fe9e9;border-bottom-color:#7fe9e9}
+    .lgfoot .or{background:#f5bd6b;color:#08202b;border-color:#f5bd6b}
     .gen2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
     @media (max-width:980px){.gen2{grid-template-columns:1fr}}
     .gcard{background:#0b2431;border:1px solid #17465a;border-radius:16px;padding:14px}
@@ -692,6 +699,7 @@
             <option value="extension">كود فواتير (تمديد)</option>
             <option value="licence">ترخيص Mixora</option>
             <option value="unblock">كود فك إيقاف</option>
+            <option value="register">تسجيل تجربة</option>
             <option value="move">نقل بين الأقسام</option>
           </select>
           <input class="gfield" id="clfrom" type="date" onchange="clFilter()" aria-label="من تاريخ">
@@ -1021,8 +1029,8 @@
   }
 
   // ===== سجل توليد الأكواد =====
-  var CL_LABEL = { activation: 'كود تفعيل', extension: 'كود فواتير', licence: 'ترخيص Mixora', unblock: 'فك إيقاف', move: 'نقل قسم' };
-  var CL_TONE = { activation: 'act', extension: 'pend', licence: 'act', unblock: 'lock', move: '' };
+  var CL_LABEL = { activation: 'كود تفعيل', extension: 'كود فواتير', licence: 'ترخيص Mixora', unblock: 'فك إيقاف', register: 'تسجيل تجربة', move: 'نقل قسم' };
+  var CL_TONE = { activation: 'act', extension: 'pend', licence: 'act', unblock: 'lock', register: '', move: '' };
   var CL_T = 0;
   function clSearch() {
     clearTimeout(CL_T);
@@ -1074,6 +1082,7 @@
         + '<span class="b">فواتير: ' + (c.extension || 0) + '</span>'
         + '<span class="b">ترخيص: ' + (c.licence || 0) + '</span>'
         + (c.unblock ? '<span class="b">فك إيقاف: ' + c.unblock + '</span>' : '')
+        + (c.register ? '<span class="b">تسجيل: ' + c.register + '</span>' : '')
         + (c.move ? '<span class="b">نقل: ' + c.move + '</span>' : '');
     }
     var tb = document.getElementById('clrows');
@@ -1084,7 +1093,7 @@
       tb.innerHTML = st.rows.map(function (r) {
         var used = r.used
           ? '<span class="chip act">اتستخدم ✓</span>' + (r.usedAt ? '<div class="csm">' + fmtDT(r.usedAt) + '</div>' : '')
-          : (r.kind === 'move' ? '<span class="muted">—</span>' : '<span class="chip">لسه ماستخدمش</span>');
+          : ((r.kind === 'move' || r.kind === 'register') ? '<span class="muted">—</span>' : '<span class="chip">لسه ماستخدمش</span>');
         return '<tr><td>' + fmtDT(r.at) + '</td>'
           + '<td><span class="chip ' + (CL_TONE[r.kind] || '') + '">' + (CL_LABEL[r.kind] || r.kind) + '</span></td>'
           + '<td>' + (r.program === 'mixora-clients' ? 'Mixora' : (r.program ? 'Super Sale' : '—')) + '</td>'
@@ -1429,7 +1438,8 @@
       box.innerHTML = '<div class="lgcard"><div class="lghd"><div><b>سجل ' + esc(t.name || code) + '</b><span class="muted">' + code + '</span></div>'
         + '<button class="ibtn" title="إغلاق" aria-label="إغلاق" onclick="closeTrialLog()">' + BI.x + '</button></div>'
         + '<div class="lgbody">' + (rows || '<div class="muted">مفيش أكواد اتولدت للعميل ده لسه</div>') + '</div>'
-        + '<div class="lgfoot"><button onclick="trialCodeGen(\'' + id + '\',\'' + code + '\',\'' + (prog || t.program || 'super-sale-desktop') + '\',this)">توليد كود تفعيل جديد</button></div></div>';
+        + '<div class="lgfoot"><button onclick="trialCodeGen(\'' + id + '\',\'' + code + '\',\'' + (prog || t.program || 'super-sale-desktop') + '\',this)">توليد كود تفعيل جديد</button>'
+        + '<button class="or" onclick="trialExtendAsk(\'' + id + '\',null)">تمديد بعدد فواتير</button></div></div>';
       box.style.display = 'flex';
     }, function (err) { toast('مش قادر أقرأ السجل: ' + err); });
   }
@@ -1459,6 +1469,7 @@
         if (!res || !res.ok || !res.activationCode) { toast('مش قادر أولّد كود: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
         STATE.lastCode = res.activationCode;
         STATE.lastNote = 'كود تفعيل دائم للجهاز ' + res.deviceCode;
+        try { navigator.clipboard.writeText(res.activationCode); toast('الكود اتنسخ'); } catch (e) { toast('اتولد الكود'); }
         loadTrials();
         setTimeout(function () { openTrialLog(id, res.deviceCode, prog); }, 400);
       },
@@ -1507,6 +1518,7 @@
         STATE.trErr = '';
         STATE.lastCode = res.activationCode || '';
         STATE.lastNote = 'تمديد ' + res.added + ' فاتورة للجهاز ' + res.deviceCode + ' · الإجمالي ' + res.extCount + ' فاتورة';
+        closeTrialLog();
         uiCode({ title: 'كود التمديد — لازم يتدخل في الجهاز',
           code: res.activationCode || '',
           note: 'تمديد ' + res.added + ' فاتورة للجهاز ' + res.deviceCode + ' · الإجمالي ' + res.extCount + ' فاتورة.\n'
@@ -1568,6 +1580,14 @@
       function (err) { if (el) el.disabled = false; STATE.trErr = 'مش قادر أحذف: ' + err; render(); });
     }
   }
+  // عدد مرات التجربة لنفس كود الجهاز (عرض فقط — مفيش أي قفل)
+  function trialCell(t) {
+    var n = Number(t.trialCount || 1) || 1;
+    var first = t.firstTrialAt ? fmtDT(t.firstTrialAt) : '';
+    var tip = (n > 1 ? (n + ' مرات تجربة') : 'تجربة واحدة') + (first ? (' · أول تجربة ' + first) : '');
+    if (n <= 1) return '<span class="muted" title="' + esc(tip) + '">أول تجربة</span>';
+    return '<span class="chip ' + (n >= 3 ? 'stop' : 'pend') + '" title="' + esc(tip) + '">تجربة رقم ' + n + '</span>';
+  }
   function renderTrials() {
     var tw = document.querySelector('.tablewrap'); if (tw) tw.style.display = '';
     var g = document.getElementById('gen'); if (g) g.style.display = 'none';
@@ -1601,12 +1621,12 @@
     var tb = document.querySelector('.tablewrap table');
     if (tb) { tb.classList.remove('dev', 'no-org', 'req'); tb.classList.add('trials'); }
     var th = document.querySelector('.tablewrap table thead');
-    if (th) th.innerHTML = '<tr><th>العميل</th><th>التليفون</th><th>البرنامج</th><th>كود الجهاز</th><th>التسليم</th><th>الحالة</th><th>التمديد</th><th>الكود</th><th>إجراءات</th></tr>';
+    if (th) th.innerHTML = '<tr><th>العميل</th><th>التليفون</th><th>البرنامج</th><th>كود الجهاز</th><th>التسليم</th><th>الحالة</th><th>التجارب</th><th>التمديد</th><th>الكود</th><th>إجراءات</th></tr>';
     var rows = document.getElementById('rows');
     var cards = document.getElementById('cards');
     if (cards) cards.className = 'cards trials';
     if (STATE.trialsErr) {
-      if (rows) rows.innerHTML = '<tr><td colspan="9" class="empty">قسم العملاء التجريبيين مش متفعّل على السيرفر — ' + esc(STATE.trialsErr) + '</td></tr>';
+      if (rows) rows.innerHTML = '<tr><td colspan="10" class="empty">قسم العملاء التجريبيين مش متفعّل على السيرفر — ' + esc(STATE.trialsErr) + '</td></tr>';
       if (cards) cards.innerHTML = '<div class="empty">قسم العملاء التجريبيين مش متفعّل على السيرفر</div>';
       return;
     }
@@ -1627,11 +1647,7 @@
           + delIcons;
       }
       return ia('تم — العميل اشترى (ينقل لأجهزتي)', BI.check, 'trialDone(\'' + t.id + '\',this)', 'ok')
-        + ia('سجل العميل', BI.log, 'openTrialLog(\'' + t.id + '\',\'' + t.deviceCode + '\',\'' + t.program + '\')', '')
         + ia('توليد كود التفعيل الدائم', BI.key, 'trialCodeGen(\'' + t.id + '\',\'' + t.deviceCode + '\',\'' + t.program + '\',this)', 'teal')
-        + (t.code ? ia('نسخ الكود', BI.copy, 'trialCopy(\'' + t.code + '\')', '') : '')
-        + ia('تسجيل إن الكود اتبعت', BI.send, 'trialSent(\'' + t.id + '\',this)', '')
-        + ia('تمديد بعدد فواتير', BI.extend, 'trialExtendAsk(\'' + t.id + '\',this)', '')
         + (st === 'stopped'
           ? ia('إرجاع', BI.rotate, 'trialStatus(\'' + t.id + '\',\'trial\')', 'ok')
           : ia('إيقاف', BI.pause, 'trialStatus(\'' + t.id + '\',\'stopped\')', 'warn'))
@@ -1642,12 +1658,16 @@
       var cls = st === 'activated' ? 'act' : st === 'stopped' ? 'stop' : 'pend';
       var _ph = String(t.phone || '').replace(/[^0-9]/g, '');
       var _fromReq = _ph && (STATE.requests || []).some(function (r) { return String(r.whatsapp || '').replace(/[^0-9]/g, '') === _ph; });
-      return '<tr><td data-l="العميل">' + esc(t.name || '—') + (_fromReq ? '<span class="chip pend" style="margin-inline-start:6px;font-size:9px">جاي من طلب تسويقي</span>' : '') + '</td>'
+      return '<tr><td data-l="العميل">' + (t.deviceCode
+          ? '<a class="cname" title="افتح سجل العميل" onclick="openTrialLog(\'' + t.id + '\',\'' + t.deviceCode + '\',\'' + t.program + '\')">' + esc(t.name || '—') + '</a>'
+          : esc(t.name || '—'))
+        + (_fromReq ? '<span class="chip pend" style="margin-inline-start:6px;font-size:9px">جاي من طلب تسويقي</span>' : '') + '</td>'
         + '<td data-l="التليفون" dir="ltr">' + esc(t.phone || '—') + '</td>'
         + '<td data-l="البرنامج">' + progName(t.program) + '</td>'
         + '<td data-l="كود الجهاز">' + (t.deviceCode ? ('<span class="code">' + t.deviceCode + '</span>') : '<span class="muted">مستني الكود</span>') + '</td>'
         + '<td data-l="التسليم" class="muted">' + trDate(t.deliveredAt) + '</td>'
         + '<td data-l="الحالة"><span class="chip ' + cls + '">' + (TR_LABEL[st] || st) + '</span></td>'
+        + '<td data-l="التجارب">' + trialCell(t) + '</td>'
         + '<td data-l="التمديد">' + (t.extCount ? (t.extCount + ' فاتورة · ' + (t.extTimes || 0) + ' مرة') : '—') + '</td>'
         + '<td data-l="الكود"><span class="code" dir="ltr">' + (t.code || '—') + '</span>'
         + (t.sentAt ? ('<span class="csm" style="display:block;font-size:9px;color:#7fa9b9">اتبعت ' + fmtDT(t.sentAt) + '</span>') : '') + '</td>'
@@ -1665,6 +1685,7 @@
         + '<div class="cf"><b>البرنامج</b><span>' + progName(t.program) + '</span></div>'
         + '<div class="cf wide"><b>كود الجهاز</b><span class="codeln">' + (t.deviceCode || 'مستني الكود') + '</span></div>'
         + '<div class="cf"><b>التسليم</b><span>' + trDate(t.deliveredAt) + '</span></div>'
+        + '<div class="cf"><b>التجارب</b><span>' + (Number(t.trialCount || 1) > 1 ? ('تجربة رقم ' + t.trialCount) : 'أول تجربة') + '</span></div>'
         + '<div class="cf"><b>التمديد</b><span>' + (t.extCount ? (t.extCount + ' فاتورة') : '—') + '</span></div>'
         + '<div class="cf wide"><b>الكود</b><span class="codeln">' + (t.code || '—') + '</span></div>'
         + '</div><div class="cacts">' + actions(t) + '</div></div>';
