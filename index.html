@@ -303,6 +303,9 @@
     html.inapp .nav a .cnt{display:none}
     html.inapp .main{padding:8px 7px 14px}
 
+    /* === جدول طلبات التجربة: أعمدة مضبوطة عشان ييجي في الشاشة من غير سكرول === */
+    .tablewrap table.req th:nth-child(9),.tablewrap table.req td:nth-child(9){width:96px;min-width:96px;padding-left:2px;padding-right:2px}
+    .tablewrap table.req th:last-child,.tablewrap table.req td.acts{width:96px;min-width:96px;max-width:96px}
     /* === عمود الأزرار: قاعدة واحدة محسوبة === */
     .tablewrap th:last-child,.tablewrap td.acts{width:110px;min-width:110px;max-width:110px;padding:8px 4px;text-align:center}
     .tablewrap td.acts .btns{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
@@ -449,6 +452,46 @@
     }
     html.inapp #cards.trials{display:block!important}
     html.inapp .tablewrap table.trials{display:none}
+
+
+
+    /* === سجل العميل التجريبي === */
+    .lgover{position:fixed;inset:0;background:rgba(3,12,18,.72);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+    .lgcard{background:#08202b;border:1px solid #17465a;border-radius:16px;width:min(560px,100%);max-height:82vh;display:flex;flex-direction:column}
+    .lghd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #12333f}
+    .lghd b{display:block;font-size:14px}
+    .lghd .muted{font-size:11px;direction:ltr;color:#7fa9b9}
+    .lgbody{padding:8px 14px;overflow:auto}
+    .lgrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #12333f}
+    .lgrow:last-child{border-bottom:0}
+    .lgt b{display:block;font-size:12.5px}
+    .lgt .muted{font-size:10.5px;color:#7fa9b9}
+    .lgc{display:flex;align-items:center;gap:6px}
+    .lgfoot{padding:10px 14px;border-top:1px solid #12333f;display:flex;justify-content:flex-end}
+    /* === أزرار الإجراءات: أيقونات مسطّحة بدون صناديق، مجموعة واحدة مضغوطة === */
+    .ibtn{border:0;background:transparent;box-shadow:none;width:26px;height:26px;min-width:26px;border-radius:7px;color:#9fc9d8}
+    .ibtn svg{width:16px;height:16px}
+    .ibtn:hover:not(:disabled){background:rgba(143,240,255,.14)}
+    .ibtn.ok,.ibtn.no,.ibtn.teal,.ibtn.wa{background:transparent;border:0}
+    .ibtn:disabled{opacity:.35}
+    .tablewrap th:last-child,.tablewrap td.acts{width:92px;min-width:92px;max-width:92px;padding:6px 2px}
+    .tablewrap td.acts .btns,.tablewrap table.dev td.acts .btns{display:flex;flex-wrap:wrap;gap:0;justify-content:center;align-items:center}
+    .tablewrap table.req th:last-child,.tablewrap table.req td.acts{width:92px;min-width:92px;max-width:92px}
+    .tablewrap table.req th:nth-child(9),.tablewrap table.req td:nth-child(9){width:96px;min-width:96px;padding-left:2px;padding-right:2px}
+    .tablewrap td.acts{white-space:nowrap}
+    button,.ibtn,a,select,label,.chip,.tab,.flt,.stat,[onclick],.gdev{cursor:pointer}
+    input:not([type=checkbox]):not([type=radio]),textarea{cursor:text}
+    .tablewrap td.acts .ibtn{margin:0;width:22px;height:22px;min-width:22px}
+    .tablewrap td.acts .ibtn svg{width:13px!important;height:13px!important}
+    .gdev{flex:0 0 128px;width:128px;min-width:128px;height:28px;padding:0 6px;font-size:11px}
+    /* مؤشرات الماوس: كل حاجة بتتدوس = إيد، الحقول = كتابة، المعطّل = ممنوع */
+    button,a,.tab,.fch,.nav a,label,select,summary,[onclick],[role="button"],
+    input[type="checkbox"],input[type="radio"]{cursor:pointer}
+    input[type="text"],input[type="search"],input[type="number"],input[type="tel"],
+    input[type="date"],input[type="password"],input[type="email"],textarea,input.gfield{cursor:text}
+    select,select.gfield{cursor:pointer}
+    button:disabled,button[disabled],input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"]{cursor:not-allowed}
+    input[readonly],textarea[readonly]{cursor:default}
 </style>
 </head>
 <body>
@@ -494,7 +537,7 @@
     <div class="stats" id="stats"></div>
     <div class="tablewrap">
     <table>
-      <thead><tr><th>المنشأة</th><th>صاحب المكان</th><th>التليفون</th><th>الجهاز</th><th>كود الجهاز</th><th>الحالة</th><th>الانتهاء</th><th>آخر اتصال</th><th></th></tr></thead>
+      <thead><tr><th>المنشأة</th><th>صاحب المكان</th><th>التليفون</th><th>الجهاز</th><th>كود الجهاز</th><th>الحالة</th><th>الانتهاء</th><th>آخر اتصال</th><th>إجراءات</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     </div>
@@ -889,16 +932,18 @@
         + (list.length ? list.map(function (x) {
             return '<div class="row" style="justify-content:space-between;align-items:center;border-top:1px solid #123243;padding:8px 0">'
               + '<span class="codeln" dir="ltr">' + x.d + (x.n ? ' · ' + x.n : '') + '</span>'
-              + '<button onclick="restoreDev(\'' + x.d + '\',this)">رجّع</button></div>';
+              + ia('رجّع الجهاز', BI.rotate, 'restoreDev(\'' + x.d + '\',this)', 'ok') + '</div>';
           }).join('') : '<div class="mut">سلة المحذوفات فاضية</div>');
     }, function (err) { alert('مش قادر أقرأ المحذوفة: ' + err); });
   }
   function restoreDev(code, el) {
     if (el) el.disabled = true;
     callApi('action=adminHide&token=' + encodeURIComponent(TOKEN) + '&deviceCode=' + encodeURIComponent(code) + '&show=1', function (res) {
-      if (!res || !res.ok) { alert('مش قادر أرجّع: ' + (res && res.error)); if (el) el.disabled = false; return; }
-      STATE.trash = (STATE.trash || []).filter(function (x) { return x.d !== code; }); loadTrash(); load();
-      setTimeout(function () { clearRevokeFor(code); }, 1600);
+      if (!res || !res.ok) { alert('مش قادر أرجّع: ' + (res && (res.error || res.err))); if (el) el.disabled = false; return; }
+      STATE.trash = (STATE.trash || []).filter(function (x) { return x.deviceCode !== code; });
+      loadTrash(); load();
+      if (res.revErr) alert('الجهاز رجع بس لسه في قايمة الإيقاف: ' + res.revErr);
+      else if (res.licErr) alert('الجهاز رجع بس الترخيص فيه مشكلة: ' + res.licErr);
     }, function (err) { alert('مش قادر أرجّع: ' + err); if (el) el.disabled = false; });
   }
   /** بعد الرجوع من سلة المحذوفات: لو الجهاز موبايل ومسجل في قايمة الإيقاف، نشيله منها. */
@@ -967,17 +1012,8 @@
   function devCardM(d) {
     var cls = d.status === 'active' ? 'act' : d.status === 'pending' ? 'pend' : (d.status === 'locked' ? 'lock' : 'stop');
     var label = d.status === 'active' ? 'مفعّل' : d.status === 'pending' ? 'معلّق' : 'موقوف';
-    var acts = d.status === 'pending'
-      ? ibtn(d, 'approve', 'موافقة', 'ok', BI.check) + ibtn(d, 'delete', 'رفض', 'no', BI.x)
-      : (d.status === 'active'
-          ? (isRevoked(d) ? ibtn(d, 'resume', 'إزالة الإيقاف', 'ok', BI.play) + ibtn(d, 'unblock', 'كود فك إيقاف', 'teal', (BI.key || BI.play)) : ibtn(d, 'stop', 'إيقاف', 'no', BI.pause))
-          : ibtn(d, 'resume', 'إعادة تشغيل', 'ok', BI.play))
-        + ibtn(d, 'delete', 'حذف', 'no', BI.trash) + idate(d, 'تعديل تاريخ الانتهاء');
     var inapp = document.documentElement.className.indexOf('inapp') > -1;
-    if (inapp) {
-      var waNum = String(d.phone || '').replace(/[^0-9]/g, '');
-      if (waNum) acts += '<a class="ibtn wa" title="واتساب" aria-label="واتساب" target="_blank" href="https://wa.me/' + (waNum.charAt(0) === '0' ? '2' + waNum : waNum) + '">' + BI.wa + '</a>';
-    }
+    var acts = devActs(d, inapp);
     var pr = [];
     if (d.company) pr.push(pairM('المنشأة', esc(d.company)));
     if (d.contact) pr.push(pairM('صاحب المكان', esc(d.contact)));
@@ -994,15 +1030,17 @@
       + (inapp ? actsHtml : '')
       + '</div>';
   }
+  /** أزرار صف الطلب: تحويل لعميل تجريبي + تم/جديدة + حذف */
+  function reqActs(r, mob) {
+    // «تم» = العميل اتعمله تواصل: الصف بينتقل للعملاء التجريبيين ويختفي من الطلبات
+    return ia('تم — اتعمله تواصل (ينقل للعملاء التجريبيين)', BI.check, 'reqConvert(\'' + r.requestNumber + '\',this)', 'ok')
+      + ia('حذف الطلب', BI.trash, 'reqAct(\'' + r.requestNumber + '\',\'delete\',this)', 'no');
+  }
   function reqCardM(r) {
     var cls = r.status === 'تم' ? 'act' : 'pend';
     var wa = String(r.whatsapp || '').replace(/[^0-9]/g, '');
     var waLink = wa ? ('https://wa.me/' + (wa.charAt(0) === '0' ? '2' + wa : wa)) : '';
-    var acts = '<a class="b" href="' + (waLink || '#') + '" target="_blank">واتساب</a>'
-      + (r.status === 'تم'
-        ? '<button class="b" onclick="reqAct(\'' + r.requestNumber + '\',\'new\',this)">رجّعها جديدة</button>'
-        : '<button class="b ok" onclick="reqAct(\'' + r.requestNumber + '\',\'done\',this)">تم</button>')
-      + '<button class="b no" onclick="reqAct(\'' + r.requestNumber + '\',\'delete\',this)">حذف</button>';
+    var acts = reqActs(r, true);
     return '<div class="mrow">'
       + '<div class="l1"><span class="rid">' + (r.requestNumber || '—') + '</span><div class="nm">' + esc(r.name || '—') + '</div><span class="chip ' + cls + '">' + (r.status || 'جديد') + '</span></div>'
       + '<div class="idl">' + pairM('النشاط', esc(r.business || '—')) + '<span class="dot">•</span>' + pairM('المحافظة', esc(r.governorate || '—')) + '<span class="dot">•</span>' + pairM('الفروع', esc(r.branches || '—')) + '</div>'
@@ -1028,10 +1066,7 @@
         var wa = String(d.whatsapp || '').replace(/[^0-9]/g, '');
         var waCell = wa ? '<a href="https://wa.me/' + (wa.charAt(0) === '0' ? '2' + wa : wa) + '" target="_blank" style="color:#8ff0ff;text-decoration:none" dir="ltr">' + d.whatsapp + '</a>' : '—';
         var cls2 = d.status === 'تم' ? 'act' : 'pend';
-        var acts2 = (d.status === 'تم'
-          ? '<button onclick="reqAct(\'' + d.requestNumber + '\',\'new\',this)">رجّعها جديدة</button>'
-          : '<button class="ok" onclick="reqAct(\'' + d.requestNumber + '\',\'done\',this)">تم</button>')
-          + '<button class="no" onclick="reqAct(\'' + d.requestNumber + '\',\'delete\',this)">حذف</button>';
+        var acts2 = reqActs(d, false);
         return '<div class="card"><div class="chd"><div class="cnm">' + esc(d.name || '—') + '</div>'
           + '<span class="chip ' + cls2 + '">' + (d.status || 'جديد') + '</span></div>'
           + '<div class="cgrid">'
@@ -1046,10 +1081,7 @@
       }
       var cls = d.status === 'active' ? 'act' : d.status === 'pending' ? 'pend' : d.status === 'locked' ? 'lock' : 'stop';
       var label = d.status === 'active' ? 'مفعّل' : d.status === 'pending' ? 'معلّق' : d.status === 'locked' ? 'موقوف' : 'موقوف';
-      var extra2 = '<button onclick="setExpDev(\'' + d.deviceCode + '\',\'' + d.program + '\')">تعديل التاريخ</button>';
-      var acts = d.status === 'pending'
-        ? ibtn(d, 'approve', 'موافقة', 'ok', BI.check) + ibtn(d, 'delete', 'رفض', 'no', BI.x)
-        : (d.status === 'active' ? ibtn(d, 'stop', 'إيقاف', 'no', BI.pause) : ibtn(d, 'resume', 'إعادة تشغيل', 'ok', BI.play)) + ibtn(d, 'delete', 'حذف', 'no', BI.trash) + extra2;
+      var acts = devActs(d, false);
       var ex = expOf(d);
       var title = d.deviceName || d.company || d.deviceCode;
       return '<div class="card"><div class="chd"><div class="cnm">' + esc(title) + '</div><span class="chip ' + cls + '">' + label + '</span></div>'
@@ -1073,7 +1105,7 @@
     ver: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v6M12 7.6v.1"/></svg>'
   };
   // ===== العملاء التجريبيين (تجارب + أكواد تفعيل دائمة + تمديد) =====
-  var TR_LABEL = { trial: 'تجريبية', activated: 'مفعّلة', stopped: 'موقوفة' };
+  var TR_LABEL = { trial: 'تجريبية', activated: 'مفعّلة', stopped: 'موقوفة', awaiting: 'مستني كود الجهاز' };
   function loadTrials() {
     callApi('action=trials&token=' + encodeURIComponent(TOKEN) + '&includeConverted=1', function (res) {
       STATE.trials = (res && res.ok && res.trials) ? res.trials : [];
@@ -1091,6 +1123,36 @@
   function trialCopy(code) {
     var done = function () { var b = document.getElementById('trCopied'); if (b) { b.textContent = 'اتنسخ ✓'; setTimeout(function () { if (b) b.textContent = ''; }, 2500); } };
     try { navigator.clipboard.writeText(code).then(done, done); } catch (e) { done(); }
+  }
+
+  function closeTrialLog() { var b = document.getElementById('trialLog'); if (b) { b.style.display = 'none'; b.innerHTML = ''; } }
+  function openTrialLog(id, code, prog) {
+    if (!code) { alert('سجّل كود الجهاز الأول'); return; }
+    callApi('action=trialCodes&token=' + encodeURIComponent(TOKEN) + '&deviceCode=' + encodeURIComponent(code), function (res) {
+      if (!res || !res.ok) { alert('مش قادر أقرأ السجل: ' + ((res && (res.error || res.err)) || '')); return; }
+      var t = (STATE.trials || []).filter(function (x) { return String(x.id) === String(id); })[0] || {};
+      var rows = (res.codes || []).map(function (c) {
+        if (c.type === 'move') {
+          var fromL = { requests: 'طلبات التجربة', trials: 'العملاء التجريبيين', awaiting: 'مستني كود الجهاز' }[c.from] || c.from || '';
+          var toL = { trials: 'العملاء التجريبيين', devices: 'أجهزتي' }[c.to] || c.to || '';
+          return '<div class="lgrow"><div class="lgt"><b>نقل: ' + esc(fromL) + ' → ' + esc(toL) + '</b><span class="muted">' + fmtDT(c.at) + '</span></div>'
+            + '<div class="lgc"><span class="chip act">اتنقل</span></div></div>';
+        }
+        var type = c.type === 'extension' ? ('تمديد ' + c.count + ' فاتورة') : 'كود تفعيل دائم';
+        var st = c.type === 'extension' ? (c.used ? 'اتستخدم' : 'لسه ماستعملش') : 'متولد';
+        return '<div class="lgrow"><div class="lgt"><b>' + type + '</b><span class="muted">' + fmtDT(c.at) + '</span></div>'
+          + '<div class="lgc"><span class="code" dir="ltr">' + (c.code || '—') + '</span>'
+          + (c.code ? '<button class="ibtn" title="نسخ" aria-label="نسخ" onclick="trialCopy(\'' + c.code + '\')">' + BI.copy + '</button>' : '')
+          + '<span class="chip ' + (c.used ? 'act' : 'pend') + '">' + st + '</span></div></div>';
+      }).join('');
+      var box = document.getElementById('trialLog');
+      if (!box) { box = document.createElement('div'); box.id = 'trialLog'; box.className = 'lgover'; document.body.appendChild(box); }
+      box.innerHTML = '<div class="lgcard"><div class="lghd"><div><b>سجل ' + esc(t.name || code) + '</b><span class="muted">' + code + '</span></div>'
+        + '<button class="ibtn" title="إغلاق" aria-label="إغلاق" onclick="closeTrialLog()">' + BI.x + '</button></div>'
+        + '<div class="lgbody">' + (rows || '<div class="muted">مفيش أكواد اتولدت للعميل ده لسه</div>') + '</div>'
+        + '<div class="lgfoot"><button onclick="trialCodeGen(\'' + id + '\',\'' + code + '\',\'' + (prog || t.program || 'super-sale-desktop') + '\',this)">توليد كود تفعيل جديد</button></div></div>';
+      box.style.display = 'flex';
+    }, function (err) { alert('مش قادر أقرأ السجل: ' + err); });
   }
   function trialAdd(el) {
     var name = (document.getElementById('trName') || {}).value || '';
@@ -1117,8 +1179,9 @@
         if (el) el.disabled = false;
         if (!res || !res.ok || !res.activationCode) { alert('مش قادر أولّد كود: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
         STATE.lastCode = res.activationCode;
-        STATE.lastNote = 'كود تفعيل دائم للجهاز ' + res.deviceCode + ' — الصقه في البرنامج';
-        load();
+        STATE.lastNote = 'كود تفعيل دائم للجهاز ' + res.deviceCode;
+        loadTrials();
+        setTimeout(function () { openTrialLog(id, res.deviceCode, prog); }, 400);
       },
       function (err) { if (el) el.disabled = false; alert('مش قادر أولّد كود: ' + err); });
   }
@@ -1127,14 +1190,44 @@
       function (res) { if (!res || !res.ok) { alert('مش قادر أسجّل الإرسال: ' + ((res && (res.error || res.err)) || '')); return; } loadTrials(); },
       function (err) { alert('مش قادر أسجّل الإرسال: ' + err); });
   }
+  function trialSetDev(id, el) {
+    var inp = document.getElementById('dev-' + id);
+    var code = cleanDev((inp && inp.value) || '');
+    if (!code) { alert('اكتب كود الجهاز'); return; }
+    if (el) el.disabled = true;
+    callApi('action=trialSave&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id) + '&deviceCode=' + encodeURIComponent(code),
+      function (res) {
+        if (el) el.disabled = false;
+        if (!res || !res.ok) { alert('مش قادر أحفظ كود الجهاز: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+        loadTrials();
+      },
+      function (err) { if (el) el.disabled = false; alert('مش قادر أحفظ كود الجهاز: ' + err); });
+  }
+  function reqConvert(num, el) {
+    if (el) el.disabled = true;
+    callApi('action=requestAction&token=' + encodeURIComponent(TOKEN) + '&requestNumber=' + encodeURIComponent(num) + '&do=convert',
+      function (res) {
+        if (el) el.disabled = false;
+        if (!res || !res.ok) { alert('مش قادر أحوّل: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+        loadRequests(); loadTrials();
+      },
+      function (err) { if (el) el.disabled = false; alert('مش قادر أحوّل: ' + err); });
+  }
   function trialStatus(id, st) {
     callApi('action=trialSave&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id) + '&status=' + encodeURIComponent(st),
       function (res) { if (!res || !res.ok) { alert('مش قادر أغيّر الحالة: ' + ((res && (res.error || res.err)) || '')); return; } loadTrials(); },
       function (err) { alert('مش قادر أغيّر الحالة: ' + err); });
   }
-  function trialExtend(id, el) {
+  function trialExtendAsk(id, el) {
+    var n = window.prompt('عدد الفواتير اللي التمديد بيضيفها؟', '10');
+    if (n === null) return;
+    n = Number(String(n).replace(/[^0-9]/g, ''));
+    if (!(n > 0)) { alert('اكتب عدد فواتير صحيح'); return; }
+    trialExtend(id, el, n);
+  }
+  function trialExtend(id, el, count) {
     var inp = document.getElementById('ext-' + id);
-    var n = Number((inp && inp.value) || 10) || 10;
+    var n = Number(count || (inp && inp.value) || 10) || 10;
     if (!(n > 0)) { STATE.trErr = 'اكتب عدد فواتير صحيح'; render(); return; }
     if (el) el.disabled = true;
     callApi('action=trialExtend&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id) + '&count=' + encodeURIComponent(n),
@@ -1147,6 +1240,33 @@
         loadTrials();
       },
       function (err) { if (el) el.disabled = false; STATE.trErr = 'مش قادر أمدّد: ' + err; render(); });
+  }
+  function trialDone(id, el) {
+    if (el) el.disabled = true;
+    callApi('action=trialMove&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id), function (res) {
+      if (el) el.disabled = false;
+      if (!res || !res.ok) { alert('مش قادر أنقل العميل: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+      loadTrials(); load();
+    }, function (err) { if (el) el.disabled = false; alert('مش قادر أنقل العميل: ' + err); });
+  }
+  function devSaveCode(from, prog) {
+    var inp = document.getElementById('dcode-' + from);
+    var code = cleanDev((inp && inp.value) || '');
+    if (!code) { alert('اكتب كود الجهاز'); return; }
+    callApi('action=devSetCode&token=' + encodeURIComponent(TOKEN) + '&program=' + encodeURIComponent(prog)
+      + '&fromCode=' + encodeURIComponent(from) + '&deviceCode=' + encodeURIComponent(code), function (res) {
+      if (!res || !res.ok) { alert('مش قادر أسجّل الكود: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+      load();
+    }, function (err) { alert('مش قادر أسجّل الكود: ' + err); });
+  }
+  function purgeDev(code, el) {
+    if (!confirm('حذف نهائي للكود ' + code + '؟\nالجهاز هيتمسح من كل السجلات، والكود هيفضل موقوف على السيرفر فمش هيشتغل تاني.')) return;
+    if (el) el.disabled = true;
+    callApi('action=adminPurge&token=' + encodeURIComponent(TOKEN) + '&deviceCode=' + encodeURIComponent(code), function (res) {
+      if (el) el.disabled = false;
+      if (!res || !res.ok) { alert('مش قادر أحذف نهائي: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+      loadTrash(); load();
+    }, function (err) { if (el) el.disabled = false; alert('مش قادر أحذف نهائي: ' + err); });
   }
   function trialDelAsk(id) { STATE.trConfirm = id; render(); }
   function trialDelCancel() { STATE.trConfirm = 0; render(); }
@@ -1166,15 +1286,15 @@
     var g = document.getElementById('gen'); if (g) g.style.display = 'none';
     var te = document.getElementById('tempty'); if (te) te.style.display = 'none';
     var all = STATE.trials || [];
-    var counts = { all: all.length, trial: 0, activated: 0, stopped: 0 };
+    var counts = { all: all.length, trial: 0, activated: 0, stopped: 0, awaiting: 0 };
     all.forEach(function (t) { var k = t.status || 'trial'; if (counts[k] !== undefined) counts[k]++; });
-    var lbl = { all: 'الكل', trial: 'تجريبية', activated: 'مفعّلة', stopped: 'موقوفة' };
+    var lbl = { all: 'الكل', trial: 'تجريبية', activated: 'مفعّلة', stopped: 'موقوفة', awaiting: 'مستني كود الجهاز' };
     var f = document.getElementById('filters');
-    if (f) f.innerHTML = ['all', 'trial', 'activated', 'stopped'].map(function (k) {
+    if (f) f.innerHTML = ['all', 'trial', 'awaiting', 'activated', 'stopped'].map(function (k) {
       return '<button class="fch' + (STATE.trialFilter === k ? ' on' : '') + '" onclick="setTrialFilter(\'' + k + '\')">' + lbl[k] + ' (' + counts[k] + ')</button>';
     }).join('');
     var stats = document.getElementById('stats');
-    if (stats) { stats.style.display = ''; stats.innerHTML = stat(counts.all, 'صفوف') + stat(counts.trial, 'تجريبية') + stat(counts.stopped, 'موقوفة'); }
+    if (stats) { stats.style.display = ''; stats.innerHTML = stat(counts.all, 'صفوف') + stat(counts.trial, 'تجريبية') + stat(counts.awaiting, 'مستني كود الجهاز') + stat(counts.stopped, 'موقوفة'); }
     var top = document.getElementById('trTop');
     if (!top && tw) { top = document.createElement('div'); top.id = 'trTop'; tw.parentNode.insertBefore(top, tw); }
     if (top) {
@@ -1186,16 +1306,13 @@
         + '<input class="gfield" id="trDev" placeholder="كود الجهاز" dir="ltr">'
         + '<select class="gfield" id="trProg">' + progOpts + '</select>'
         + '</div><div class="grow"><button class="btn-primary" onclick="trialAdd(this)">إضافة</button></div></div>'
-        + (STATE.lastCode ? ('<div class="sumcard"><div class="sumhd">آخر كود اتولد</div><div class="codebig" style="margin:6px 0">' + STATE.lastCode + '</div>'
-          + (STATE.lastNote ? '<div class="muted" style="margin-bottom:6px">' + esc(STATE.lastNote) + '</div>' : '')
-          + '<div class="grow"><button onclick="trialCopy(\'' + STATE.lastCode + '\')">نسخ الكود</button><span id="trCopied" class="muted"></span></div></div>') : '')
         + (STATE.trErr ? ('<div class="sumcard" style="border-color:#ff7a66"><div class="sumhd" style="color:#ffb3a6">' + esc(STATE.trErr) + '</div></div>') : '');
     }
     var list = all.filter(function (t) { return STATE.trialFilter === 'all' || (t.status || 'trial') === STATE.trialFilter; });
     var tb = document.querySelector('.tablewrap table');
     if (tb) { tb.classList.remove('dev', 'no-org', 'req'); tb.classList.add('trials'); }
     var th = document.querySelector('.tablewrap table thead');
-    if (th) th.innerHTML = '<tr><th>العميل</th><th>التليفون</th><th>البرنامج</th><th>كود الجهاز</th><th>التسليم</th><th>الحالة</th><th>التمديد</th><th>الكود</th><th>أعمال</th></tr>';
+    if (th) th.innerHTML = '<tr><th>العميل</th><th>التليفون</th><th>البرنامج</th><th>كود الجهاز</th><th>التسليم</th><th>الحالة</th><th>التمديد</th><th>الكود</th><th>إجراءات</th></tr>';
     var rows = document.getElementById('rows');
     var cards = document.getElementById('cards');
     if (cards) cards.className = 'cards trials';
@@ -1213,17 +1330,24 @@
     var progName = function (k) { return k === 'mixora-clients' ? 'Mixora' : 'Super Sale'; };
     var actions = function (t) {
       var st = t.status || 'trial';
-      return '<button onclick="trialCodeGen(\'' + t.id + '\',\'' + t.deviceCode + '\',\'' + t.program + '\',this)">كود</button>'
-        + (t.code ? '<button onclick="trialCopy(\'' + t.code + '\')">نسخ</button>' : '')
-        + '<button onclick="trialSent(\'' + t.id + '\',this)">إرسال</button>'
-        + '<input class="gfield" id="ext-' + t.id + '" value="10" inputmode="numeric" aria-label="عدد فواتير التمديد" title="عدد الفواتير اللي التمديد بيضيفها" style="flex:0 0 58px;width:58px;min-width:58px;max-width:58px;height:30px;padding:0 4px;text-align:center">'
-        + '<button onclick="trialExtend(\'' + t.id + '\',this)">تمديد</button>'
+      var delIcons = (String(STATE.trConfirm) === String(t.id)
+        ? ia('تأكيد الحذف', BI.trash, 'trialDel(\'' + t.id + '\',this)', 'no') + ia('إلغاء', BI.x, 'trialDelCancel()', '')
+        : ia('حذف', BI.trash, 'trialDelAsk(\'' + t.id + '\')', 'no'));
+      if (st === 'awaiting') {
+        return '<input class="gfield gdev" id="dev-' + t.id + '" placeholder="كود الجهاز" dir="ltr" aria-label="كود الجهاز">'
+          + ia('حفظ كود الجهاز', BI.check, 'trialSetDev(\'' + t.id + '\',this)', 'ok')
+          + delIcons;
+      }
+      return ia('تم — العميل اشترى (ينقل لأجهزتي)', BI.check, 'trialDone(\'' + t.id + '\',this)', 'ok')
+        + ia('سجل العميل', BI.log, 'openTrialLog(\'' + t.id + '\',\'' + t.deviceCode + '\',\'' + t.program + '\')', '')
+        + ia('توليد كود التفعيل الدائم', BI.key, 'trialCodeGen(\'' + t.id + '\',\'' + t.deviceCode + '\',\'' + t.program + '\',this)', 'teal')
+        + (t.code ? ia('نسخ الكود', BI.copy, 'trialCopy(\'' + t.code + '\')', '') : '')
+        + ia('تسجيل إن الكود اتبعت', BI.send, 'trialSent(\'' + t.id + '\',this)', '')
+        + ia('تمديد بعدد فواتير', BI.extend, 'trialExtendAsk(\'' + t.id + '\',this)', '')
         + (st === 'stopped'
-          ? '<button class="ok" onclick="trialStatus(\'' + t.id + '\',\'trial\')">إرجاع</button>'
-          : '<button class="no" onclick="trialStatus(\'' + t.id + '\',\'stopped\')">إيقاف</button>')
-        + (String(STATE.trConfirm) === String(t.id)
-          ? '<button class="no" onclick="trialDel(\'' + t.id + '\',this)">تأكيد الحذف</button><button onclick="trialDelCancel()">إلغاء</button>'
-          : '<button class="no" onclick="trialDelAsk(\'' + t.id + '\')">حذف</button>');
+          ? ia('إرجاع', BI.rotate, 'trialStatus(\'' + t.id + '\',\'trial\')', 'ok')
+          : ia('إيقاف', BI.pause, 'trialStatus(\'' + t.id + '\',\'stopped\')', 'no'))
+        + delIcons;
     };
     if (rows) rows.innerHTML = list.map(function (t) {
       var st = t.status || 'trial';
@@ -1231,7 +1355,7 @@
       return '<tr><td data-l="العميل">' + esc(t.name || '—') + '</td>'
         + '<td data-l="التليفون" dir="ltr">' + esc(t.phone || '—') + '</td>'
         + '<td data-l="البرنامج">' + progName(t.program) + '</td>'
-        + '<td data-l="كود الجهاز"><span class="code">' + t.deviceCode + '</span></td>'
+        + '<td data-l="كود الجهاز">' + (t.deviceCode ? ('<span class="code">' + t.deviceCode + '</span>') : '<span class="muted">مستني الكود</span>') + '</td>'
         + '<td data-l="التسليم" class="muted">' + trDate(t.deliveredAt) + '</td>'
         + '<td data-l="الحالة"><span class="chip ' + cls + '">' + (TR_LABEL[st] || st) + '</span></td>'
         + '<td data-l="التمديد">' + (t.extCount ? (t.extCount + ' فاتورة · ' + (t.extTimes || 0) + ' مرة') : '—') + '</td>'
@@ -1247,7 +1371,7 @@
         + '<div class="cgrid">'
         + '<div class="cf"><b>التليفون</b><span dir="ltr">' + esc(t.phone || '—') + '</span></div>'
         + '<div class="cf"><b>البرنامج</b><span>' + progName(t.program) + '</span></div>'
-        + '<div class="cf wide"><b>كود الجهاز</b><span class="codeln">' + t.deviceCode + '</span></div>'
+        + '<div class="cf wide"><b>كود الجهاز</b><span class="codeln">' + (t.deviceCode || 'مستني الكود') + '</span></div>'
         + '<div class="cf"><b>التسليم</b><span>' + trDate(t.deliveredAt) + '</span></div>'
         + '<div class="cf"><b>التمديد</b><span>' + (t.extCount ? (t.extCount + ' فاتورة') : '—') + '</span></div>'
         + '<div class="cf wide"><b>الكود</b><span class="codeln">' + (t.code || '—') + '</span></div>'
@@ -1296,9 +1420,12 @@
     } catch (e) {}
   }
   function devRow(d) {
-    var cls = d.status === 'active' ? 'act' : d.status === 'pending' ? 'pend' : d.status === 'locked' ? 'lock' : 'stop';
-    var label = d.status === 'active' ? 'مفعّل' : d.status === 'pending' ? 'معلّق' : 'موقوف';
-    var extra = idate(d, 'تعديل تاريخ الانتهاء');
+    var cls = d.status === 'active' ? 'act' : (d.status === 'pending' || d.status === 'awaiting') ? 'pend' : d.status === 'locked' ? 'lock' : 'stop';
+    var label = d.status === 'active' ? 'مفعّل' : d.status === 'awaiting' ? 'مستني كود الجهاز' : d.status === 'pending' ? 'معلّق' : 'موقوف';
+    var codeCell = (d.status === 'awaiting')
+      ? '<input class="gfield gdev" id="dcode-' + d.deviceCode + '" placeholder="كود الجهاز" dir="ltr" aria-label="كود الجهاز"><span class="csm">' + d.deviceCode + '</span>'
+      : '<span class="code">' + d.deviceCode + '</span>';
+    var extra = '';
     if (STATE.busy && STATE.busy[d.deviceCode]) {
       var LBL = { stop: 'بيوقف…', resume: 'بيشغّل…', approve: 'بيوافق…', delete: 'بيحذف…', unblock: 'بيجهّز…' };
       return '<tr id="row-' + d.deviceCode + '">'
@@ -1312,11 +1439,7 @@
         + '<td data-l="آخر اتصال" class="muted">' + fmtDT2(d.lastSeen) + '</td>'
         + '<td class="acts"><div class="btns"><span class="chip">' + (LBL[STATE.busy[d.deviceCode]] || '…') + '</span></div></td></tr>';
     }
-    var actions = d.status === 'pending'
-      ? ibtn(d, 'approve', 'موافقة', 'ok', BI.check) + ibtn(d, 'delete', 'رفض', 'no', BI.x)
-      : (d.status === 'active'
-          ? (isRevoked(d) ? ibtn(d, 'resume', 'إزالة الإيقاف', 'ok', BI.play) + ibtn(d, 'unblock', 'كود فك إيقاف', 'teal', (BI.key || BI.play)) : ibtn(d, 'stop', 'إيقاف', 'no', BI.pause))
-          : ibtn(d, 'resume', 'إعادة تشغيل', 'ok', BI.play)) + ibtn(d, 'delete', 'حذف', 'no', BI.trash) + extra;
+    var actions = devActs(d, false);
     var exv = expText(d);
     var exHtml = (exv === 'مدى الحياة') ? '<span class="chip life">مدى الحياة</span>' : exv;
     return '<tr id="row-' + d.deviceCode + '">'
@@ -1324,7 +1447,7 @@
       + '<td data-l="صاحب المكان" class="' + (d.contact ? '' : 'dash') + '">' + esc(d.contact || '—') + '</td>'
       + '<td data-l="التليفون" dir="ltr" class="' + (d.phone ? '' : 'dash') + '">' + (d.phone || '—') + '</td>'
       + '<td data-l="الجهاز" class="devname">' + esc(d.deviceName || '—') + '<span class="csm">' + d.deviceCode + '</span></td>'
-      + '<td data-l="كود الجهاز"><span class="code">' + d.deviceCode + '</span></td>'
+      + '<td data-l="كود الجهاز">' + codeCell + '</td>'
       + '<td data-l="الحالة"><span class="chip ' + cls + '">' + label + '</span>' + (isRevoked(d) ? ' <span class="chip lock">موقوف من السيرفر</span>' : '') + '</td>'
       + '<td data-l="الانتهاء" class="muted">' + exHtml + '</td>'
       + '<td data-l="آخر اتصال" class="muted">' + fmtDT2(d.lastSeen) + '</td>'
@@ -1462,8 +1585,39 @@
     cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.2" width="17" height="15" rx="2.6"/><path d="M8 3.2v4M16 3.2v4M3.5 10.2h17"/></svg>',
     check: '<svg viewBox="0 0 24 24"><path d="M5 12.4l4.6 4.6L19 7.4"/></svg>',
     x: '<svg viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8"/></svg>',
+    log: '<svg viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2.4"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+    key: '<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4.2"/><path d="M11 11l8.5 8.5M16.2 16.2l2-2M18.4 18.4l2-2"/></svg>',
+    copy: '<svg viewBox="0 0 24 24"><rect x="9" y="5.5" width="10.5" height="13" rx="2.2"/><path d="M6 8.5A2.5 2.5 0 0 0 4 11v7.5A2.5 2.5 0 0 0 6.5 21H14"/></svg>',
+    send: '<svg viewBox="0 0 24 24"><path d="M4 12l16-7-7 16-2.2-6.8z"/></svg>',
+    extend: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.2" width="17" height="15" rx="2.6"/><path d="M8 3.2v4M16 3.2v4M3.5 10.2h17M12 12.8v5.2M9.6 15.4h4.8"/></svg>',
+    rotate: '<svg viewBox="0 0 24 24"><path d="M4.6 12a7.4 7.4 0 1 0 2.3-5.3"/><path d="M4 4.4V10h5.6"/></svg>',
+    add: '<svg viewBox="0 0 24 24"><circle cx="9.4" cy="8" r="3.4"/><path d="M3.4 20c0-3.3 2.7-5.6 6-5.6 1 0 1.9.2 2.7.6M17.6 13.4v6M14.6 16.4h6"/></svg>',
     wa: '<svg viewBox="0 0 24 24"><path d="M12.04 2.5c-5.23 0-9.48 4.24-9.48 9.47 0 1.67.44 3.3 1.27 4.74L2.5 21.5l4.93-1.29a9.46 9.46 0 0 0 4.61 1.18c5.22 0 9.47-4.25 9.47-9.48 0-2.53-.99-4.91-2.78-6.7a9.4 9.4 0 0 0-6.69-2.71zm5.5 13.4c-.23.65-1.35 1.25-1.86 1.32-.5.08-.97.11-1.66-.1-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.37-.14-.2-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.77-.36l.56.01c.18 0 .42-.07.65.5.23.56.8 1.95.87 2.09.07.14.12.3.02.49-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.75 1.23 1.6 1.99 1.1.98 2.02 1.28 2.31 1.43.29.14.46.12.63-.07.17-.2.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.13.07.73-.16 1.38z"/></svg>'
   };
+  /** زر إجراء بأيقونة فقط + tooltip عربي */
+  function ia(title, icon, onclick, cls) {
+    return '<button class="ibtn ' + (cls || '') + '" title="' + title + '" aria-label="' + title + '" onclick="' + onclick + '">' + icon + '</button>';
+  }
+  /** أزرار جهاز واحد: معلّق = موافقة/حذف، موقوف = تشغيل/حذف، شغال = إيقاف/حذف */
+  function devActs(d, inapp) {
+    var st = d.status;
+    var out = '';
+    if (st === 'awaiting') {
+      out = '<button class="ibtn ok" title="تسجيل كود الجهاز" aria-label="تسجيل كود الجهاز" onclick="devSaveCode(\'' + d.deviceCode + '\',\'' + d.program + '\')">' + BI.check + '</button>'
+        + ibtn(d, 'delete', 'حذف', 'no', BI.trash);
+    } else if (st === 'pending') {
+      out = ibtn(d, 'approve', 'موافقة', 'ok', BI.check) + ibtn(d, 'delete', 'حذف', 'no', BI.trash);
+    } else if (st === 'stopped' || st === 'locked' || isRevoked(d)) {
+      out = ibtn(d, 'resume', 'تشغيل', 'ok', BI.play) + ibtn(d, 'delete', 'حذف', 'no', BI.trash);
+    } else {
+      out = ibtn(d, 'stop', 'إيقاف', 'no', BI.pause) + ibtn(d, 'delete', 'حذف', 'no', BI.trash);
+    }
+    if (inapp) {
+      var wa = String(d.phone || '').replace(/[^0-9]/g, '');
+      if (wa) out += '<a class="ibtn wa" title="واتساب" aria-label="واتساب" target="_blank" href="https://wa.me/' + (wa.charAt(0) === '0' ? '2' + wa : wa) + '">' + BI.wa + '</a>';
+    }
+    return out;
+  }
   function ibtn(d, action, title, cls, icon) {
     return '<button class="ibtn ' + cls + '" title="' + title + '" aria-label="' + title + '" onclick="act(\'' + d.deviceCode + '\',\'' + action + '\',this)">' + icon + '</button>';
   }
@@ -1515,14 +1669,16 @@
   function pickProgram(key) { STATE.tab = key; STATE.filter = 'all'; render(); }
   function loadTrash() {
     callApi('action=adminHidden&token=' + encodeURIComponent(TOKEN), function (res) {
-      STATE.trash = (res && res.ok && res.hidden) ? res.hidden : [];
+      if (res && res.ok && res.items) STATE.trash = res.items;
+      else if (res && res.ok && res.hidden) STATE.trash = res.hidden.map(function (c) { return { deviceCode: c }; });
+      else STATE.trash = [];
       STATE.trashErr = (res && !res.ok) ? (res.error || '') : '';
       render();
     }, function (err) { STATE.trashErr = String(err); render(); });
   }
   function renderTrash() {
     var th = document.querySelector('.tablewrap table thead');
-    if (th) { th.innerHTML = '<tr><th>الجهاز</th><th>كود الجهاز</th><th>تاريخ الحذف</th><th></th></tr>'; th.setAttribute('data-kind', 'trash'); }
+    if (th) { th.innerHTML = '<tr><th>الاسم</th><th>كود الجهاز</th><th>البرنامج</th><th>تاريخ الحذف</th><th>إجراءات</th></tr>'; th.setAttribute('data-kind', 'trash'); }
     var g = document.getElementById('gen'); if (g) g.style.display = 'none';
     var cards = document.getElementById('cards');
     var rows = document.getElementById('rows');
@@ -1536,18 +1692,24 @@
     }
     if (te) te.style.display = 'none';
     var when = function (t) { return fmtDT(t); };
+    var pn = function (k) { return k === 'mixora-clients' ? 'Mixora' : (k === 'super-sale-desktop' ? 'Super Sale' : '—'); };
+    var nmOf = function (x) { return x.name || (x.owner || '') || (x.known === false ? 'بدون بيانات' : '—'); };
     cards.innerHTML = list.map(function (x) {
-      return '<div class="card"><div class="chd"><div class="cnm">' + esc(x.n || 'بدون اسم') + '</div><span class="chip stop">محذوف</span></div>'
+      return '<div class="card"><div class="chd"><div class="cnm">' + esc(nmOf(x)) + '</div><span class="chip stop">محذوف</span></div>'
         + '<div class="cgrid">'
-        + '<div class="cf wide"><b>كود الجهاز</b><span class="codeln">' + x.d + '</span></div>'
-        + '<div class="cf"><b>تاريخ الحذف</b><span>' + when(x.t) + '</span></div>'
-        + '</div><div class="cacts"><button onclick="restoreDev(\'' + x.d + '\',this)">رجّع</button></div></div>';
+        + '<div class="cf wide"><b>كود الجهاز</b><span class="codeln">' + x.deviceCode + '</span></div>'
+        + '<div class="cf"><b>البرنامج</b><span>' + pn(x.program) + '</span></div>'
+        + '<div class="cf"><b>تاريخ الحذف</b><span>' + when(x.deletedAt) + '</span></div>'
+        + '</div><div class="cacts">' + ia('استرجاع', BI.rotate, 'restoreDev(\'' + x.deviceCode + '\',this)', 'ok')
+        + ia('حذف نهائي', BI.trash, 'purgeDev(\'' + x.deviceCode + '\',this)', 'no') + '</div></div>';
     }).join('');
     rows.innerHTML = list.map(function (x) {
-      return '<tr><td data-l="الجهاز">' + esc(x.n || '—') + '</td>'
-        + '<td data-l="كود الجهاز"><span class="code">' + x.d + '</span></td>'
-        + '<td data-l="تاريخ الحذف" class="muted">' + when(x.t) + '</td>'
-        + '<td class="acts"><div class="btns"><button onclick="restoreDev(\'' + x.d + '\',this)">رجّع</button></div></td></tr>';
+      return '<tr><td data-l="الاسم">' + esc(nmOf(x)) + '</td>'
+        + '<td data-l="كود الجهاز"><span class="code">' + x.deviceCode + '</span></td>'
+        + '<td data-l="البرنامج">' + pn(x.program) + '</td>'
+        + '<td data-l="تاريخ الحذف" class="muted">' + when(x.deletedAt) + '</td>'
+        + '<td class="acts"><div class="btns">' + ia('استرجاع', BI.rotate, 'restoreDev(\'' + x.deviceCode + '\',this)', 'ok')
+        + ia('حذف نهائي', BI.trash, 'purgeDev(\'' + x.deviceCode + '\',this)', 'no') + '</div></td></tr>';
     }).join('');
   }
 
@@ -1601,8 +1763,8 @@
     }).adminAction(TOKEN, STATE.tab, code, action);
   }
 
-  var REQ_HEAD = '<tr><th>رقم الطلب</th><th>الاسم</th><th>النشاط</th><th>الواتساب</th><th>المحافظة</th><th>الفروع</th><th>البرنامج</th><th>نوع الطلب</th><th>التاريخ</th><th>الحالة</th><th></th></tr>';
-  var DEV_HEAD = '<tr><th>المنشأة</th><th>صاحب المكان</th><th>التليفون</th><th>الجهاز</th><th>كود الجهاز</th><th>الحالة</th><th>الانتهاء</th><th>آخر اتصال</th><th></th></tr>';
+  var REQ_HEAD = '<tr><th>رقم الطلب</th><th>الاسم</th><th>النشاط</th><th>الواتساب</th><th>المحافظة</th><th>الفروع</th><th>البرنامج</th><th>نوع الطلب</th><th>التاريخ</th><th>الحالة</th><th>إجراءات</th></tr>';
+  var DEV_HEAD = '<tr><th>المنشأة</th><th>صاحب المكان</th><th>التليفون</th><th>الجهاز</th><th>كود الجهاز</th><th>الحالة</th><th>الانتهاء</th><th>آخر اتصال</th><th>إجراءات</th></tr>';
 
   function setDeviceHead() {
     var tb = document.querySelector('.tablewrap table');
@@ -1637,12 +1799,11 @@
   function reconcile(ms) {
     clearTimeout(_reconT);
     _reconT = setTimeout(function () {
-      callApi('a=list&tok=' + encodeURIComponent(TOKEN), function (res) {
-        if (!res || !res.ok || !res.devices) return;
-        applyLicences(res);
-        render();
-      }, function () {});
-    }, ms || 700);
+      // بعد أي إجراء: نعيد قراءة القوايم والإحصاءات وسلة المحذوفات من السيرفر،
+      // من غير ما نغيّر التاب ولا الفلاتر ولا مكان الصفحة
+      load();
+      loadTrash();
+    }, ms || 500);
   }
   // مزامنة بين التطبيق والويب: أي رجوع للصفحة بيسحب الحالة الحقيقية من السيرفر (بحد أدنى 5 ثواني بين السحبات).
   function refreshAll(force) {
@@ -1667,6 +1828,7 @@
   }
 
   function renderRequests() {
+    var _tw=document.querySelector('.tablewrap'); if(_tw) _tw.style.display='';
     var _te=document.getElementById("tempty"); if(_te) _te.style.display="none";
     var tb = document.querySelector('.tablewrap table');
     if (tb) { tb.classList.remove('dev', 'no-org'); tb.classList.add('req'); }
@@ -1694,10 +1856,7 @@
       var cls = r.status === 'تم' ? 'act' : 'pend';
       var wa = String(r.whatsapp || '').replace(/[^0-9]/g, '');
       var waCell = wa ? '<a href="https://wa.me/' + (wa.charAt(0) === '0' ? '2' + wa : wa) + '" target="_blank" style="color:#8ff0ff;text-decoration:none" dir="ltr">' + r.whatsapp + '</a>' : '—';
-      var acts = (r.status === 'تم'
-        ? '<button onclick="reqAct(\'' + r.requestNumber + '\',\'new\',this)">رجّعها جديدة</button>'
-        : '<button class="ok" onclick="reqAct(\'' + r.requestNumber + '\',\'done\',this)">تم</button>')
-        + '<button class="no" onclick="reqAct(\'' + r.requestNumber + '\',\'delete\',this)">حذف</button>';
+      var acts = reqActs(r, false);
       return '<tr><td data-l="رقم الطلب"><span class="code">' + (r.requestNumber || '—') + '</span></td><td data-l="الاسم">' + (r.name || '—') + '</td><td data-l="النشاط">' + (r.business || '—') + '</td>'
         + '<td data-l="الواتساب">' + waCell + '</td><td data-l="المحافظة">' + (r.governorate || '—') + '</td><td data-l="الفروع">' + (r.branches || '—') + '</td><td data-l="البرنامج">' + (r.program || '—') + '</td>'
         + '<td data-l="نوع الطلب">' + (r.type || '—') + '</td><td data-l="التاريخ" class="muted">' + when + '</td><td data-l="الحالة"><span class="chip ' + cls + '">' + (r.status || 'جديد') + '</span></td>'
