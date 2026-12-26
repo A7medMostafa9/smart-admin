@@ -966,11 +966,11 @@
   }
   function fkeyDev(d) { return d.status === 'active' ? 'ok' : d.status === 'pending' ? 'pend' : 'stop'; }
   function renderFilters(kind) {
-    var okv = kind === 'req' ? ['all', 'new', 'done'] : ['all', 'ok', 'pend', 'stop'];
+    var okv = kind === 'req' ? ['all', 'new'] : ['all', 'ok', 'pend', 'stop'];
     if (okv.indexOf(STATE.filter) < 0) STATE.filter = 'all';
     var box = document.getElementById('filters');
     var defs = kind === 'req'
-      ? [['all', 'الكل'], ['new', 'جديد'], ['done', 'تم']]
+      ? [['all', 'الكل'], ['new', 'جديد']]
       : [['all', 'الكل'], ['ok', 'شغال'], ['pend', 'مستني موافقة'], ['stop', 'موقوف/مقفول']];
     box.innerHTML = defs.map(function (f) {
       return '<div class="fch' + (STATE.filter === f[0] ? ' on' : '') + '" onclick="setFilter(\'' + f[0] + '\')">' + f[1] + '</div>';
@@ -1555,7 +1555,7 @@
       ds.innerHTML = '<div class="sumcard"><div class="sumhd">الأجهزة حسب البرنامج</div>' + (per || '<div class="drowsum"><span>مفيش برامج</span><b>0</b></div>') + '</div>'
         + '<div class="sumcard"><div class="sumhd">طلبات التجربة</div>'
         + '<div class="drowsum"><span>لسه جديدة</span><b>' + fresh + '</b></div>'
-        + '<div class="drowsum"><span>تم التواصل</span><b>' + (reqs.length - fresh) + '</b></div></div>';
+        + '<div class="drowsum"><span>محتاجة تحويل</span><b>' + (reqs.length - fresh) + '</b></div></div>';
       ds.style.display = 'block';
     }
   }
@@ -2050,12 +2050,12 @@
       if (!q) return true;
       return [r.requestNumber, r.name, r.business, r.whatsapp, r.governorate, r.program, r.type].join(' ').toLowerCase().indexOf(q) > -1;
     });
-    if (STATE.filter !== 'all') list = list.filter(function (r) { return (r.status === 'تم' ? 'done' : 'new') === STATE.filter; });
+    if (STATE.filter === 'new') list = list.filter(function (r) { return r.status !== 'تم'; });
     renderFilters('req');
     renderCards(list, 'req');
     paintMobile(list, 'req');
     var fresh = all.filter(function (r) { return r.status !== 'تم'; }).length;
-    document.getElementById('stats').innerHTML = stat(all.length, 'طلبات') + stat(fresh, 'لسه جديدة') + stat(all.length - fresh, 'تم التواصل');
+    document.getElementById('stats').innerHTML = stat(all.length, 'طلبات') + stat(fresh, 'لسه جديدة') + stat(all.length - fresh, 'محتاجة تحويل');
     var rows = document.getElementById('rows');
     if (STATE.requestsError) { rows.innerHTML = '<tr><td colspan="11" class="empty">قسم الطلبات لسه مش متفعّل على السيرفر — ' + STATE.requestsError + '</td></tr>'; return; }
     if (!list.length) { rows.innerHTML = ''; var _e4 = document.getElementById('tempty'); if (_e4) { _e4.textContent = 'لا توجد طلبات تجربة لسه'; _e4.style.display = 'block'; } return; }
