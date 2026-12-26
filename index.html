@@ -1338,10 +1338,8 @@
     }, function (err) { if (el) el.disabled = false; toast('مش قادر أحذف نهائي: ' + err); });
     }
   }
-  function trialDelAsk(id) { STATE.trConfirm = id; render(); }
-  function trialDelCancel() { STATE.trConfirm = 0; render(); }
   function trialDel(id, el) {
-    uiConfirm({ title: 'حذف عميل تجريبي', danger: true, ok: 'حذف', text: 'حذف العميل ده من القايمة؟\nهيروح سلة المحذوفات وينفع ترجّعه.',
+    uiConfirm({ title: 'حذف عميل تجريبي', danger: true, ok: 'تأكيد الحذف', cancel: 'إلغاء', text: 'حذف العميل ده من القايمة؟\nهيروح سلة المحذوفات وينفع ترجّعه.',
       onOk: function () { doDel(); } });
     return;
     function doDel() {
@@ -1407,9 +1405,8 @@
     var progName = function (k) { return k === 'mixora-clients' ? 'Mixora' : 'Super Sale'; };
     var actions = function (t) {
       var st = t.status || 'trial';
-      var delIcons = (String(STATE.trConfirm) === String(t.id)
-        ? ia('تأكيد الحذف', BI.trash, 'trialDel(\'' + t.id + '\',this)', 'no') + ia('إلغاء', BI.x, 'trialDelCancel()', '')
-        : ia('حذف', BI.trash, 'trialDelAsk(\'' + t.id + '\')', 'no'));
+      // خطوة واحدة: أيقونة السلة بتفتح نافذة التأكيد على طول (زي «أجهزتي»)
+      var delIcons = ia('حذف', BI.trash, 'trialDel(\'' + t.id + '\',this)', 'no');
       if (st === 'awaiting') {
         return '<input class="gfield gdev" id="dev-' + t.id + '" placeholder="كود الجهاز" dir="ltr" aria-label="كود الجهاز">'
           + ia('حفظ كود الجهاز', BI.check, 'trialSetDev(\'' + t.id + '\',this)', 'ok')
@@ -1751,11 +1748,12 @@
   }
   function closeUi() { var o = document.getElementById('uiOverlay'); if (o) o.parentNode.removeChild(o); }
   function uiConfirm(o) {
+    o = o || {}; if (!o.cancel) o.cancel = 'إلغاء';
     closeUi();
     var ov = document.createElement('div'); ov.id = 'uiOverlay'; ov.className = 'uiover';
     ov.innerHTML = '<div class="uicard"><div class="uihd">' + esc(o.title || 'تأكيد') + '</div>'
       + '<div class="uibody">' + esc(o.text || '') + '</div>'
-      + '<div class="uifoot"><button class="uibtn ghost" id="uiNo">إلغاء</button>'
+      + '<div class="uifoot"><button class="uibtn ghost" id="uiNo">' + esc(o.cancel || 'إلغاء') + '</button>'
       + '<button class="uibtn ' + (o.danger ? 'danger' : 'ok') + '" id="uiYes">' + esc(o.ok || 'تأكيد') + '</button></div></div>';
     document.body.appendChild(ov);
     document.getElementById('uiNo').onclick = function () { closeUi(); if (o.onCancel) o.onCancel(); };
