@@ -513,6 +513,30 @@
     .gcheck input{width:auto}
     .ggen{width:100%;height:46px;font-size:15px}
     .gout-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+    .gen2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+    @media (max-width:980px){.gen2{grid-template-columns:1fr}}
+    .gcard{background:#0b2431;border:1px solid #17465a;border-radius:16px;padding:14px}
+    .ghd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+    .ghd h3{font-size:14.5px;margin:0}
+    .gtag{font-size:11px;padding:3px 9px;border-radius:9px;border:1px solid #2ad8d8;color:#7fe9e9;background:rgba(42,216,216,.08);white-space:nowrap}
+    .gtag.or{border-color:#f5bd6b;color:#f5bd6b;background:rgba(245,189,107,.08)}
+    .btn-or{width:100%;height:46px;font-size:15px;font-weight:700;border:0;border-radius:12px;background:#f5bd6b;color:#08202b;cursor:pointer;font-family:inherit}
+    .btn-or:disabled{opacity:.6;cursor:default}
+    .gfoot{margin-top:12px;border-top:1px solid #123243;padding-top:10px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#9fc3d2}
+    .gfoot .r{display:flex;justify-content:space-between;gap:8px}
+    .gfoot .r b{color:#e8f6fb}
+    .gnote{font-size:11.5px;color:#8fb3c4;margin-top:10px;line-height:1.8}
+    .clfilters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+    .clfilters .gfield{flex:1 1 170px;min-width:150px}
+    .clsum{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:#9fc3d2}
+    .clsum .b{border:1px solid #17465a;border-radius:9px;padding:2px 9px;background:#08202b}
+    .cltable{overflow:auto;border:1px solid #17465a;border-radius:14px;background:#0a2029}
+    .cltable table{width:max-content;min-width:100%;border-collapse:collapse;font-size:12.5px}
+    .cltable th{text-align:right;padding:9px 10px;color:#8fc3d4;font-weight:700;background:#0b2431;white-space:nowrap;position:sticky;top:0}
+    .cltable td{padding:9px 10px;border-top:1px solid #123243;vertical-align:middle;white-space:nowrap}
+    .cltable td.cc{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;cursor:pointer;white-space:nowrap}
+    .clpager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:12px;font-size:12.5px;color:#9fc3d2;flex-wrap:wrap}
+    .nav a[data-k="codelog"] .ic{color:#8fd0a8}
     .toastbox{position:fixed;left:16px;bottom:16px;z-index:1200;display:flex;flex-direction:column;gap:8px}
     .toast{padding:11px 15px;border-radius:10px;font-size:13px;max-width:440px;line-height:1.8;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .4s,transform .4s}
     .toast.good{background:#0d3a33;color:#bff7e6;border:1px solid #1c6b58}
@@ -598,33 +622,91 @@
     <div class="empty" id="tempty" style="display:none">سلة المحذوفات فاضية</div>
     <div class="cards" id="cards"></div>
     <div class="gen" id="gen">
-      <h3 style="font-size:15px;margin-bottom:14px">مولّد أكواد التفعيل</h3>
-      <div class="gstack">
-        <label class="glabel" for="gprog">البرنامج</label>
-        <select id="gprog" class="gfield">
-          <option value="super-sale-desktop">Super Sale</option>
-          <option value="mixora-clients">Mixora Clients</option>
-        </select>
-        <label class="glabel" for="gdev">كود الجهاز</label>
-        <input id="gdev" class="gfield" placeholder="اكتب كود الجهاز" style="text-transform:uppercase" oninput="genHint()">
-        <label class="glabel" for="gdays">المدة</label>
-        <select id="gdays" class="gfield" onchange="var c=document.getElementById('gcustom');c.style.display=(this.value==='-1')?'block':'none';">
-          <option value="0" selected>مدى الحياة (بدون انتهاء)</option>
-          <option value="30">30 يوم</option>
-          <option value="90">90 يوم</option>
-          <option value="365">سنة</option>
-          <option value="-1">مدة مخصصة…</option>
-        </select>
-        <input id="gcustom" class="gfield" type="number" min="1" max="3650" placeholder="عدد الأيام" style="display:none">
-        <label id="gunbrow" class="gcheck"><input type="checkbox" id="gunb" onchange="genHint()">كود فك إيقاف مؤقت — نوع مختلف (يستخدم مرة واحدة)</label>
-        <button class="btn-primary ggen" onclick="genCode()">توليد الكود</button>
-      </div>
-      <p class="muted" id="ghint" style="font-size:12px;margin:10px 0 0"></p>
-      <div id="gout" style="display:none;margin-top:14px">
-        <div class="codebig" id="gcode" dir="ltr"></div>
-        <div class="gout-row"><button class="btn" onclick="copyCode()">نسخ الكود</button><span class="muted" id="gmeta" style="font-size:12px"></span></div>
+      <div class="gen2">
+        <div class="gcard">
+          <div class="ghd"><h3>مولّد أكواد التفعيل</h3><span class="gtag">دائم / بمدة</span></div>
+          <div class="gstack">
+            <label class="glabel" for="gprog">البرنامج</label>
+            <select id="gprog" class="gfield">
+              <option value="super-sale-desktop">Super Sale</option>
+              <option value="mixora-clients">Mixora Clients</option>
+            </select>
+            <label class="glabel" for="gdev">كود الجهاز</label>
+            <input id="gdev" class="gfield" placeholder="اكتب كود الجهاز" style="text-transform:uppercase" oninput="genHint()">
+            <label class="glabel" for="gdays">المدة</label>
+            <select id="gdays" class="gfield" onchange="var c=document.getElementById('gcustom');c.style.display=(this.value==='-1')?'block':'none';">
+              <option value="0" selected>مدى الحياة (بدون انتهاء)</option>
+              <option value="30">30 يوم</option>
+              <option value="90">90 يوم</option>
+              <option value="365">سنة</option>
+              <option value="-1">مدة مخصصة…</option>
+            </select>
+            <input id="gcustom" class="gfield" type="number" min="1" max="3650" placeholder="عدد الأيام" style="display:none">
+            <label id="gunbrow" class="gcheck"><input type="checkbox" id="gunb" onchange="genHint()">كود فك إيقاف مؤقت — نوع مختلف (يستخدم مرة واحدة)</label>
+            <button class="btn-primary ggen" onclick="genCode()">توليد الكود</button>
+          </div>
+          <p class="muted" id="ghint" style="font-size:12px;margin:10px 0 0"></p>
+          <div id="gout" style="display:none;margin-top:12px">
+            <div class="codebig" id="gcode" dir="ltr"></div>
+            <div class="gout-row"><button class="btn" onclick="copyCode()">نسخ الكود</button><span class="muted" id="gmeta" style="font-size:12px"></span></div>
+          </div>
+          <div class="gnote">كود التفعيل بيتولد من كود الجهاز نفسه — بدون إنترنت وبدون ما الجهاز يتصل بالسيرفر.</div>
+        </div>
+
+        <div class="gcard">
+          <div class="ghd"><h3>مولّد أكواد الفواتير</h3><span class="gtag or">تمديد بعدد فواتير</span></div>
+          <div class="gstack">
+            <label class="glabel" for="iprog">البرنامج</label>
+            <select id="iprog" class="gfield">
+              <option value="super-sale-desktop">Super Sale</option>
+              <option value="mixora-clients">Mixora Clients</option>
+            </select>
+            <label class="glabel" for="idev">كود الجهاز</label>
+            <input id="idev" class="gfield" placeholder="اكتب كود الجهاز" style="text-transform:uppercase" oninput="genHint2()">
+            <label class="glabel" for="icount">عدد الفواتير</label>
+            <input id="icount" class="gfield" type="number" min="1" max="1000" value="10" dir="ltr">
+            <button class="btn-or" id="igenbtn" onclick="genInvCode()">توليد كود الفواتير</button>
+          </div>
+          <p class="muted" id="ihint" style="font-size:12px;margin:10px 0 0"></p>
+          <div id="iout" style="display:none;margin-top:12px">
+            <div class="codebig" id="icode" dir="ltr" style="color:#f5bd6b;border-color:#8a6a33"></div>
+            <div class="gout-row"><button class="btn" onclick="copyInv()">نسخ الكود</button><span class="muted" id="imeta" style="font-size:12px"></span></div>
+          </div>
+          <div class="gfoot" id="ifoot">
+            <div class="r"><span>آخر تمديد</span><b id="ilast">—</b></div>
+            <div class="r"><span>إجمالي التمديدات</span><b id="itotal">—</b></div>
+          </div>
+          <div class="gnote">الكود بيتولد من (كود الجهاز + عدد الفواتير)، فلو نفس العدد اتستخدم قبل كده هيطلع نفس الكود — غيّر العدد. الكود بيتدخل في الجهاز مرة واحدة وبيتحرق بعدها.</div>
+        </div>
       </div>
       <div id="glog" style="margin-top:14px"></div>
+    </div>
+
+    <div class="clog" id="codelog" style="display:none">
+      <div class="sumcard">
+        <div class="clfilters">
+          <input class="gfield" id="clq" placeholder="بحث: كود الجهاز / الكود / الاسم / التليفون" oninput="clSearch()">
+          <select class="gfield" id="clkind" onchange="clFilter()">
+            <option value="all">كل الأنواع</option>
+            <option value="activation">كود تفعيل</option>
+            <option value="extension">كود فواتير (تمديد)</option>
+            <option value="licence">ترخيص Mixora</option>
+            <option value="unblock">كود فك إيقاف</option>
+            <option value="move">نقل بين الأقسام</option>
+          </select>
+          <input class="gfield" id="clfrom" type="date" onchange="clFilter()" aria-label="من تاريخ">
+          <input class="gfield" id="clto" type="date" onchange="clFilter()" aria-label="إلى تاريخ">
+          <button class="btn" onclick="clReset()">مسح الفلاتر</button>
+        </div>
+        <div class="clsum" id="clsum"></div>
+      </div>
+      <div class="cltable">
+        <table>
+          <thead><tr><th>التاريخ</th><th>النوع</th><th>البرنامج</th><th>العميل</th><th>كود الجهاز</th><th>الكود</th><th>اتستخدم ولا لأ</th></tr></thead>
+          <tbody id="clrows"></tbody>
+        </table>
+      </div>
+      <div class="clpager" id="clpager"></div>
     </div>
 
     <p class="muted hintfoot" style="margin-top:12px">الصفحة بتفتح من الموبايل والكمبيوتر على نفس البيانات.</p>
@@ -658,7 +740,7 @@
     else if (MQ_NARROW.addListener) MQ_NARROW.addListener(onLayoutChange);
   }
   var TOKEN = localStorage.getItem('mixora.adminToken') || '';
-  var STATE = { programs: [], devices: [], requests: [], tab: '', filter: 'all', lic: {}, view: 'dash', trash: [], archive: [], trashTab: 'trash', hiddenRaw: [], trials: [], trialsErr: '', trialFilter: 'all', lastCode: '', lastNote: '', trErr: '', trConfirm: 0 };
+  var STATE = { programs: [], devices: [], requests: [], tab: '', filter: 'all', lic: {}, view: 'dash', trash: [], archive: [], trashTab: 'trash', hiddenRaw: [], trials: [], trialsErr: '', trialFilter: 'all', lastCode: '', lastNote: '', trErr: '', trConfirm: 0, codelog: { rows: [], total: 0, page: 1, per: 25, pages: 1, q: '', kind: 'all', from: '', to: '', counts: {}, err: '' } };
 
   function logout() {
     uiConfirm({ title: 'خروج', danger: true, ok: 'خروج',
@@ -882,7 +964,7 @@
       try { d = JSON.parse(t); } catch (e) { return; }
       var box = document.getElementById('glog');
       if (!d.ok || !d.codes || !d.codes.length) { box.innerHTML = '<p class="muted" style="font-size:12px">لسه مفيش أكواد اتولدت.</p>'; return; }
-      box.innerHTML = '<h3 style="font-size:13px;margin-bottom:4px">آخر الأكواد</h3>' + d.codes.map(function (c) {
+      box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><h3 style="font-size:13px;margin:0">آخر الأكواد</h3><button class="btn" onclick="pick(\'codelog\')">السجل الكامل</button></div>' + d.codes.map(function (c) {
         var when = fmtDT(c.at);
         return '<div class="gitem"><span>' + when + ' · ' + (c.program === 'mixora-clients' ? 'Mixora' : 'Super Sale') + ' · ' + c.deviceCode + ' · ' + (c.days > 0 ? c.days + ' يوم' : 'دائم') + '</span>'
           + '<span class="code" dir="ltr" style="cursor:pointer" onclick="navigator.clipboard.writeText(\'' + c.code + '\')">' + c.code + '</span></div>';
@@ -893,6 +975,133 @@
     var t = document.getElementById('gcode').textContent;
     if (t && t.indexOf('-') > 0) { navigator.clipboard.writeText(t); toast('اتنسخ'); }
   }
+
+  // ===== مولّد أكواد الفواتير (الشاشة المقسومة) =====
+  function genHint2() {
+    var v = cleanDev(document.getElementById('idev').value);
+    var h = document.getElementById('ihint'); if (!h) return;
+    if (!v) { h.textContent = ''; return; }
+    var known = STATE.devices.filter(function (d) { return (d.deviceCode || '').toUpperCase() === v; })[0];
+    h.textContent = known ? ('الجهاز موجود: ' + (known.deviceName || 'بدون اسم') + ' — ' + known.status) : 'الجهاز مش مسجل في القايمة (الكود بيشتغل برضه لو الجهاز سجّله).';
+  }
+  function genInvCode() {
+    var prog = document.getElementById('iprog').value;
+    var dev = cleanDev(document.getElementById('idev').value);
+    document.getElementById('idev').value = dev;
+    var n = Number(String(document.getElementById('icount').value || '').replace(/[^0-9]/g, ''));
+    var out = document.getElementById('iout');
+    var codeEl = document.getElementById('icode'), metaEl = document.getElementById('imeta');
+    out.style.display = 'block';
+    codeEl.textContent = '…'; metaEl.textContent = '';
+    if (!dev) { codeEl.textContent = 'اكتب كود الجهاز'; return; }
+    if (!(n > 0)) { codeEl.textContent = 'اكتب عدد فواتير صحيح'; return; }
+    var btn = document.getElementById('igenbtn'); if (btn) btn.disabled = true;
+    callApi('action=codeExtend&token=' + encodeURIComponent(TOKEN) + '&program=' + encodeURIComponent(prog)
+      + '&deviceCode=' + encodeURIComponent(dev) + '&count=' + encodeURIComponent(n), function (res) {
+        if (btn) btn.disabled = false;
+        if (!res || !res.ok || !res.code) {
+          codeEl.textContent = 'مش قادر أولّد: ' + ((res && (res.error || res.err)) || 'رد غير متوقع');
+          return;
+        }
+        codeEl.textContent = res.code;
+        metaEl.textContent = 'تمديد ' + res.count + ' فاتورة — يتدخل في الجهاز مرة واحدة.';
+        document.getElementById('ilast').textContent = '+' + res.count + ' فواتير · ' + fmtShort(new Date().toISOString());
+        document.getElementById('itotal').textContent = res.times + ' مرة · ' + res.total + ' فاتورة';
+        try { navigator.clipboard.writeText(res.code); } catch (e) {}
+        toast('اتولّد الكود واتنسخ');
+        if (STATE.view === 'codelog') loadCodeLog(1);
+      }, function (err) {
+        if (btn) btn.disabled = false;
+        codeEl.textContent = 'خطأ: ' + String(err).slice(0, 60);
+      });
+  }
+  function copyInv() {
+    var t = document.getElementById('icode').textContent;
+    if (t && t.indexOf('-') > 0) { navigator.clipboard.writeText(t); toast('اتنسخ'); }
+  }
+
+  // ===== سجل توليد الأكواد =====
+  var CL_LABEL = { activation: 'كود تفعيل', extension: 'كود فواتير', licence: 'ترخيص Mixora', unblock: 'فك إيقاف', move: 'نقل قسم' };
+  var CL_TONE = { activation: 'act', extension: 'pend', licence: 'act', unblock: 'lock', move: '' };
+  var CL_T = 0;
+  function clSearch() {
+    clearTimeout(CL_T);
+    CL_T = setTimeout(function () {
+      STATE.codelog.q = (document.getElementById('clq').value || '').trim();
+      loadCodeLog(1);
+    }, 450);
+  }
+  function clFilter() {
+    STATE.codelog.kind = document.getElementById('clkind').value;
+    STATE.codelog.from = document.getElementById('clfrom').value;
+    STATE.codelog.to = document.getElementById('clto').value;
+    loadCodeLog(1);
+  }
+  function clReset() {
+    document.getElementById('clq').value = '';
+    document.getElementById('clkind').value = 'all';
+    document.getElementById('clfrom').value = '';
+    document.getElementById('clto').value = '';
+    STATE.codelog.q = ''; STATE.codelog.kind = 'all'; STATE.codelog.from = ''; STATE.codelog.to = '';
+    loadCodeLog(1);
+  }
+  function clPage(n) { loadCodeLog(n); }
+  function loadCodeLog(page) {
+    var st = STATE.codelog;
+    st.page = page || st.page || 1;
+    var url = API_URL + (API_URL.indexOf('?') > -1 ? '&' : '?') + '_=' + Date.now()
+      + '&action=codeLog&token=' + encodeURIComponent(TOKEN)
+      + '&page=' + st.page + '&per=' + st.per
+      + '&q=' + encodeURIComponent(st.q || '') + '&kind=' + encodeURIComponent(st.kind || 'all')
+      + '&from=' + encodeURIComponent(st.from || '') + '&to=' + encodeURIComponent(st.to || '');
+    fetch(url, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+      var d;
+      try { d = JSON.parse(t); } catch (e) { st.err = 'رد غير مفهوم'; renderCodeLog(); return; }
+      if (!d || !d.ok) { st.err = (d && (d.error || d.err)) || 'مش قادر أقرا السجل'; st.rows = []; renderCodeLog(); return; }
+      st.err = '';
+      st.rows = d.rows || []; st.total = d.total || 0; st.pages = d.pages || 1; st.counts = d.counts || {};
+      renderCodeLog();
+    }).catch(function (e) { st.err = String(e); st.rows = []; renderCodeLog(); });
+  }
+  function renderCodeLog() {
+    var st = STATE.codelog || {};
+    var sum = document.getElementById('clsum');
+    if (sum) {
+      var c = st.counts || {};
+      var tot = 0; for (var k in c) tot += Number(c[k] || 0);
+      sum.innerHTML = '<span class="b">إجمالي: ' + tot + '</span>'
+        + '<span class="b">تفعيل: ' + (c.activation || 0) + '</span>'
+        + '<span class="b">فواتير: ' + (c.extension || 0) + '</span>'
+        + '<span class="b">ترخيص: ' + (c.licence || 0) + '</span>'
+        + (c.unblock ? '<span class="b">فك إيقاف: ' + c.unblock + '</span>' : '')
+        + (c.move ? '<span class="b">نقل: ' + c.move + '</span>' : '');
+    }
+    var tb = document.getElementById('clrows');
+    if (!tb) return;
+    if (st.err) { tb.innerHTML = '<tr><td colspan="7" class="empty">' + esc(st.err) + '</td></tr>'; }
+    else if (!(st.rows || []).length) { tb.innerHTML = '<tr><td colspan="7" class="empty">مفيش أكواد مطابقة</td></tr>'; }
+    else {
+      tb.innerHTML = st.rows.map(function (r) {
+        var used = r.used
+          ? '<span class="chip act">اتستخدم ✓</span>' + (r.usedAt ? '<div class="csm">' + fmtDT(r.usedAt) + '</div>' : '')
+          : (r.kind === 'move' ? '<span class="muted">—</span>' : '<span class="chip">لسه ماستخدمش</span>');
+        return '<tr><td>' + fmtDT(r.at) + '</td>'
+          + '<td><span class="chip ' + (CL_TONE[r.kind] || '') + '">' + (CL_LABEL[r.kind] || r.kind) + '</span></td>'
+          + '<td>' + (r.program === 'mixora-clients' ? 'Mixora' : (r.program ? 'Super Sale' : '—')) + '</td>'
+          + '<td>' + esc(r.name || '—') + (r.phone ? '<div class="csm" dir="ltr">' + esc(r.phone) + '</div>' : '') + '</td>'
+          + '<td class="cc" onclick="clCopy(this.dataset.v)" data-v="' + esc(r.deviceCode || '') + '">' + esc(r.deviceCode || '—') + '</td>'
+          + '<td class="cc" onclick="clCopy(this.dataset.v)" data-v="' + esc(r.code || '') + '">' + esc(r.code || '—') + '</td>'
+          + '<td>' + used + '</td></tr>';
+      }).join('');
+    }
+    var pg = document.getElementById('clpager');
+    if (pg) {
+      pg.innerHTML = '<button class="btn" ' + (st.page <= 1 ? 'disabled' : '') + ' onclick="clPage(' + (st.page - 1) + ')">السابق</button>'
+        + '<span>صفحة ' + st.page + ' من ' + (st.pages || 1) + ' · إجمالي ' + (st.total || 0) + ' كود</span>'
+        + '<button class="btn" ' + (st.page >= (st.pages || 1) ? 'disabled' : '') + ' onclick="clPage(' + (st.page + 1) + ')">التالي</button>';
+    }
+  }
+  function clCopy(v) { if (!v || v === '—') return; try { navigator.clipboard.writeText(v); toast('اتنسخ'); } catch (e) {} }
   function retry() {
     var rb = document.getElementById('retryBtn'); if (rb) rb.style.display = 'none';
     var e = document.getElementById('loginErr'); if (e) e.textContent = 'بحاول تاني…';
@@ -1170,6 +1379,7 @@
     req: '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.6 7.2 12 13l8.4-5.8"/></svg>',
     trials: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.4"/><path d="M8 9.5h8M8 13h8M8 16.5h5"/></svg>',
     gen: '<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18.5 12v3M15.5 12v2"/></svg>',
+    log: '<svg viewBox="0 0 24 24"><path d="M4 6.5h10M4 12h7M4 17.5h5"/><circle cx="17" cy="15.5" r="4"/><path d="M17 13.7v1.8l1.4.9"/></svg>',
     trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l.9 13h9.2l.9-13"/></svg>',
     ver: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v6M12 7.6v.1"/></svg>'
   };
@@ -1297,6 +1507,10 @@
         STATE.trErr = '';
         STATE.lastCode = res.activationCode || '';
         STATE.lastNote = 'تمديد ' + res.added + ' فاتورة للجهاز ' + res.deviceCode + ' · الإجمالي ' + res.extCount + ' فاتورة';
+        uiCode({ title: 'كود التمديد — لازم يتدخل في الجهاز',
+          code: res.activationCode || '',
+          note: 'تمديد ' + res.added + ' فاتورة للجهاز ' + res.deviceCode + ' · الإجمالي ' + res.extCount + ' فاتورة.\n'
+            + 'التمديد أونلاين بيتسجل على السيرفر، بس مش بيوصل للجهاز لوحده — الكود ده لازم يتدخل في شاشة التمديد جوه البرنامج عشان المدة تزيد فعليًا.' });
         loadTrials();
       },
       function (err) { if (el) el.disabled = false; STATE.trErr = 'مش قادر أمدّد: ' + err; render(); });
@@ -1461,6 +1675,7 @@
                  ['trial-requests', 'الطلبات التسويقية', IC.req, (STATE.requests || []).filter(function (r) { return r.status !== 'تم'; }).length],
                  ['trials', 'العملاء التجريبيين', IC.trials, (STATE.trials || []).filter(function (t) { return (t.status || 'trial') === 'awaiting'; }).length],
                  ['gen', 'مولّد أكواد يدوي', IC.gen, ''],
+                 ['codelog', 'سجل توليد الأكواد', IC.log, ''],
                  ['trash', 'سلة المحذوفات', IC.trash, ((STATE.trash || []).length || (STATE.hiddenRaw || []).length)]];
     document.getElementById('nav').innerHTML = items.map(function (it) {
       return '<a data-k="' + it[0] + '" class="' + (STATE.view === it[0] ? 'on' : '') + '" title="' + it[1] + '" aria-label="' + it[1] + '" onclick="' + (it[0] === 'version' ? 'openVersion()' : ('pick(\'' + it[0] + '\')')) + '">'
@@ -1575,12 +1790,14 @@
     renderNav();
     renderBell();
     showGen(STATE.view === 'gen');
+    var _cl = document.getElementById('codelog'); if (_cl) _cl.style.display = (STATE.view === 'codelog') ? '' : 'none';
     var _fl=document.getElementById("flt"), _sw=_fl?_fl.parentNode:null;
-    if(_sw) _sw.style.display = (STATE.view==="dash" || STATE.view==="gen" || STATE.view==="trials") ? "none" : "";
+    if(_sw) _sw.style.display = (STATE.view==="dash" || STATE.view==="gen" || STATE.view==="trials" || STATE.view==="codelog") ? "none" : "";
     var title = document.getElementById('ptitle'), sub = document.getElementById('psub');
     var progsw = document.getElementById('progsw');
     progsw.innerHTML = '';
     if (STATE.view === 'gen') { title.textContent = 'مولّد أكواد يدوي'; sub.textContent = 'كود تفعيل لجهاز أوفلاين — من غير ما يتصل بالسيرفر'; document.querySelector('.tablewrap').style.display = 'none'; document.getElementById('cards').innerHTML = ''; return; }
+    if (STATE.view === 'codelog') { title.textContent = 'سجل توليد الأكواد'; sub.textContent = 'كل كود اتولّد — النوع والعميل والكود وهل اتستخدم ولا لأ'; document.querySelector('.tablewrap').style.display = 'none'; document.getElementById('cards').innerHTML = ''; document.getElementById('stats').style.display = 'none'; renderCodeLog(); return; }
     if (STATE.view === 'trash') { title.textContent = 'سلة المحذوفات'; sub.textContent = 'كل اللي اتحذف — أجهزة وطلبات وعملاء تجريبيين — تقدر ترجّع أي واحد'; renderTrash(); return; }
     if (STATE.view === 'trial-requests') { title.textContent = 'الطلبات التسويقية'; sub.textContent = 'الطلبات اللي جاية من الموقع'; renderRequests(); return; }
     if (STATE.view === 'trials') { title.textContent = 'العملاء التجريبيين'; sub.textContent = 'اللي بيسجلوا من البرنامج عند أول تشغيل'; renderTrials(); return; }
@@ -1747,6 +1964,19 @@
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4900);
   }
   function closeUi() { var o = document.getElementById('uiOverlay'); if (o) o.parentNode.removeChild(o); }
+  function uiCode(o) {
+    o = o || {};
+    closeUi();
+    var ov = document.createElement('div'); ov.id = 'uiOverlay'; ov.className = 'uiover';
+    ov.innerHTML = '<div class="uicard"><div class="uihd">' + esc(o.title || 'الكود') + '</div>'
+      + '<div class="uibody"><div class="codebig" dir="ltr" style="margin-bottom:10px">' + esc(o.code || '') + '</div>'
+      + '<div style="font-size:12.5px;color:#9fc3d2;line-height:1.9;white-space:pre-line">' + esc(o.note || '') + '</div></div>'
+      + '<div class="uifoot"><button class="uibtn ghost" id="uiNo">إغلاق</button>'
+      + '<button class="uibtn ok" id="uiYes">نسخ الكود</button></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById('uiNo').onclick = function () { closeUi(); };
+    document.getElementById('uiYes').onclick = function () { try { navigator.clipboard.writeText(o.code || ''); } catch (e) {} toast('اتنسخ'); };
+  }
   function uiConfirm(o) {
     o = o || {}; if (!o.cancel) o.cancel = 'إلغاء';
     closeUi();
@@ -1843,6 +2073,7 @@
     STATE.view = key; STATE.filter = 'all';
     var f = document.getElementById('flt'); if (f) f.value = '';
     if (key === 'trash') loadTrash();
+    if (key === 'codelog') loadCodeLog(1);
     if (key === 'trials') { STATE.lastCode = ''; loadTrials(); }
     render();
   }
