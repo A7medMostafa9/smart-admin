@@ -658,7 +658,7 @@
     else if (MQ_NARROW.addListener) MQ_NARROW.addListener(onLayoutChange);
   }
   var TOKEN = localStorage.getItem('mixora.adminToken') || '';
-  var STATE = { programs: [], devices: [], requests: [], tab: '', filter: 'all', lic: {}, view: 'dash', trash: [], hiddenRaw: [], trials: [], trialsErr: '', trialFilter: 'all', lastCode: '', lastNote: '', trErr: '', trConfirm: 0 };
+  var STATE = { programs: [], devices: [], requests: [], tab: '', filter: 'all', lic: {}, view: 'dash', trash: [], archive: [], trashTab: 'trash', hiddenRaw: [], trials: [], trialsErr: '', trialFilter: 'all', lastCode: '', lastNote: '', trErr: '', trConfirm: 0 };
 
   function logout() {
     uiConfirm({ title: 'خروج', danger: true, ok: 'خروج',
@@ -1899,8 +1899,53 @@
       }
     });
   }
+  function setTrashTab(t) { STATE.trashTab = t; if (t === 'arch') loadArchive(); else render(); }
+  function loadArchive() {
+    callApi('action=archiveList&token=' + encodeURIComponent(TOKEN), function (res) {
+      STATE.archive = (res && res.ok && res.items) ? res.items : [];
+      render();
+    }, function () { STATE.archive = []; render(); });
+  }
+  function archiveRestore(id) {
+    callApi('action=archiveRestore&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id), function (res) {
+      if (!res || !res.ok) { toast('مش قادر أرجّع من الأرشيف: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+      toast('اترجّع من الأرشيف');
+      loadArchive(); loadTrials(); reconcile();
+    }, function (err) { toast('مش قادر أرجّع من الأرشيف: ' + err); });
+  }
+  function renderArchive() {
+    var th = document.querySelector('.tablewrap table thead');
+    if (th) { th.innerHTML = '<tr><th>الاسم</th><th>التليفون</th><th>كود الجهاز</th><th>البرنامج</th><th>الحالة وقت الحذف</th><th>تاريخ الحذف النهائي</th><th>إجراءات</th></tr>'; th.setAttribute('data-kind', 'arch'); }
+    var g = document.getElementById('gen'); if (g) g.style.display = 'none';
+    var tw = document.querySelector('.tablewrap'); if (tw) tw.style.display = '';
+    var cards = document.getElementById('cards'); if (cards) cards.innerHTML = '';
+    var te = document.getElementById('tempty');
+    var list = STATE.archive || [];
+    var st = document.getElementById('stats');
+    if (st) st.innerHTML = stat(list.length, 'في الأرشيف');
+    var rows = document.getElementById('rows');
+    if (!list.length) {
+      if (rows) rows.innerHTML = '';
+      if (te) { te.textContent = 'الأرشيف فاضي — أي عميل يتمسح نهائي بيتحفظ هنا'; te.style.display = 'block'; }
+      return;
+    }
+    if (te) te.style.display = 'none';
+    var pn = function (k) { return k === 'mixora-clients' ? 'Mixora' : (k === 'super-sale-desktop' ? 'Super Sale' : '—'); };
+    rows.innerHTML = list.map(function (x) {
+      return '<tr><td data-l="الاسم">' + esc(x.name || '—') + '</td>'
+        + '<td data-l="التليفون" dir="ltr">' + esc(x.phone || '—') + '</td>'
+        + '<td data-l="كود الجهاز"><span class="code" dir="ltr">' + esc(x.deviceCode || '—') + '</span></td>'
+        + '<td data-l="البرنامج">' + pn(x.program) + '</td>'
+        + '<td data-l="الحالة">' + esc(x.status || '—') + '</td>'
+        + '<td data-l="تاريخ الحذف" class="muted">' + fmtDT(x.purgedAt) + '</td>'
+        + '<td class="acts"><div class="btns">' + ia('استرجاع', BI.rotate, 'archiveRestore(' + x.archiveId + ')', 'ok') + '</div></td></tr>';
+    }).join('');
+  }
   function renderTrash() {
-    var _f0 = document.getElementById('filters'); if (_f0) _f0.innerHTML = '';
+    var _f0 = document.getElementById('filters');
+    if (_f0) _f0.innerHTML = '<div class="fch' + (STATE.trashTab !== 'arch' ? ' on' : '') + '" onclick="setTrashTab(\'trash\')">سلة المحذوفات</div>'
+      + '<div class="fch' + (STATE.trashTab === 'arch' ? ' on' : '') + '" onclick="setTrashTab(\'arch\')">أرشيف المحذوف نهائي</div>';
+    if (STATE.trashTab === 'arch') { renderArchive(); return; }
     var th = document.querySelector('.tablewrap table thead');
     if (th) { th.innerHTML = '<tr><th>النوع</th><th>الاسم</th><th>الكود / الرقم</th><th>البرنامج</th><th>تاريخ الحذف</th><th>إجراءات</th></tr>'; th.setAttribute('data-kind', 'trash'); }
     var g = document.getElementById('gen'); if (g) g.style.display = 'none';
