@@ -620,7 +620,7 @@
     <div class="stats" id="stats"></div>
     <div class="tablewrap">
     <table>
-      <thead><tr><th>المنشأة</th><th>صاحب المكان</th><th>التليفون</th><th>الجهاز</th><th>كود الجهاز</th><th>الحالة</th><th>الانتهاء</th><th>آخر اتصال</th><th>إجراءات</th></tr></thead>
+      <thead><tr><th>المنشأة</th><th>صاحب المكان</th><th>التليفون</th><th>الجهاز</th><th>كود الجهاز</th><th>الحالة</th><th>آخر اتصال</th><th>إجراءات</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     </div>
@@ -640,15 +640,7 @@
             </select>
             <label class="glabel" for="gdev">كود الجهاز</label>
             <input id="gdev" class="gfield" placeholder="اكتب كود الجهاز" style="text-transform:uppercase" oninput="genHint()">
-            <label class="glabel" for="gdays">المدة</label>
-            <select id="gdays" class="gfield" onchange="var c=document.getElementById('gcustom');c.style.display=(this.value==='-1')?'block':'none';">
-              <option value="0" selected>مدى الحياة (بدون انتهاء)</option>
-              <option value="30">30 يوم</option>
-              <option value="90">90 يوم</option>
-              <option value="365">سنة</option>
-              <option value="-1">مدة مخصصة…</option>
-            </select>
-            <input id="gcustom" class="gfield" type="number" min="1" max="3650" placeholder="عدد الأيام" style="display:none">
+            <div class="gnote" style="margin:0 0 2px">التفعيل دائم — بدون تاريخ انتهاء وبدون تجديد.</div>
             <label id="gunbrow" class="gcheck"><input type="checkbox" id="gunb" onchange="genHint()">كود فك إيقاف مؤقت — نوع مختلف (يستخدم مرة واحدة)</label>
             <button class="btn-primary ggen" onclick="genCode()">توليد الكود</button>
           </div>
@@ -882,9 +874,8 @@
     var prog = document.getElementById('gprog').value;
     var dev = cleanDev(document.getElementById('gdev').value);
     document.getElementById('gdev').value = dev;
-    var days = document.getElementById('gdays').value;
-    if (days === '-1') days = (document.getElementById('gcustom').value || '0');
-    var dnum = Number(days); if (isNaN(dnum) || dnum < 0) dnum = 0;
+    // التفعيل دائم دايمًا — مفيش تواريخ ولا مدد
+    var dnum = 0;
     // مفيش حقل اسم في شاشة التوليد اليدوي — الشرط القديم كان بيقرا window.name (فاضي دايمًا)
     // فكان بيمنع التوليد برسالة «اكتب اسم العميل» من غير أي حقل يكتب فيه
     var unb = document.getElementById('gunb') && document.getElementById('gunb').checked;
@@ -1156,38 +1147,6 @@
     if (date) q += '&date=' + encodeURIComponent(date); else q += '&days=' + encodeURIComponent(days > 0 ? days : 365);
     callApi(q, function (res) { cb(res || { ok: false, error: 'no response' }); }, function (err) { cb({ ok: false, error: String(err) }); });
   }
-  function renewDev(code, program) {
-    var d = STATE.devices.filter(function (x) { return x.deviceCode === code && x.program === program; })[0] || {};
-    var cur = expOf(d);
-    uiConfirm({ title: 'تجديد سنة', ok: 'تجديد', text: 'تجديد سنة للجهاز ' + code + '؟\n' + (cur ? 'الانتهاء الحالي: ' + fmtDay(cur) : 'لسه مفيش انتهاء') + '\nهيتحسب سنة من النهارده.',
-      onOk: function () { doRenew(); } });
-    return;
-    function doRenew() {
-    renewApi(code, program, '', 365, function (res) {
-      if (!res.ok) { toast('مش قادر أجدّد: ' + (res.error || '')); return; }
-      toast('اتجدد لحد ' + fmtDay(res.expires) + (res.pushed === false ? ('\n\nالكود اتولد بس ما وصلش للسيرفر. ابعت الكود ده للعميل يدوي:\n' + (res.code || '(مفيش كود)')) : ''));
-      load();
-    });
-  }
-  }
-  function setExpDev(code, program) {
-    var d = STATE.devices.filter(function (x) { return x.deviceCode === code && x.program === program; })[0] || {};
-    var cur = expOf(d);
-    uiPrompt({ title: 'تاريخ الانتهاء الجديد', text: 'اكتب التاريخ بالشكل 2027-01-31', value: cur || '', onOk: function (v) { setExpApply(code, program, v); } });
-    return;
-  }
-  function setExpApply(code, program, v) {
-    if (!v) return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.trim())) { toast('التاريخ لازم يكون بالشكل 2027-01-31'); return; }
-    var yy = +v.trim().slice(0, 4), mm = +v.trim().slice(5, 7), dd = +v.trim().slice(8, 10);
-    var dt = new Date(yy, mm - 1, dd);
-    if (isNaN(dt.getTime()) || dt.getFullYear() !== yy || dt.getMonth() + 1 !== mm || dt.getDate() !== dd) { toast('التاريخ ده مش موجود في التقويم — اكتب تاريخ حقيقي'); return; }
-    renewApi(code, program, v.trim(), 0, function (res) {
-      if (!res.ok) { toast('مش قادر أعدّل: ' + (res.error || '')); return; }
-      toast('بقى بينتهي ' + fmtDay(res.expires) + (res.pushed === false ? ('\n\nالكود اتولد بس ما وصلش للسيرفر. ابعت الكود ده للعميل يدوي:\n' + (res.code || '(مفيش كود)')) : ''));
-      load();
-    });
-  }
   function fkeyDev(d) { return d.status === 'active' ? 'ok' : d.status === 'pending' ? 'pend' : 'stop'; }
   function renderFilters(kind) {
     var okv = kind === 'req' ? ['all', 'new'] : ['all', 'ok', 'pend', 'stop'];
@@ -1279,15 +1238,7 @@
     } catch (e) {}
     return '';
   }
-  function expText(d) {
-    var fromLic = licExp(d);
-    if (fromLic && fromLic !== '0') return fmtDay(fromLic);
-    var ex = expOf(d);
-    if (ex && ex !== '0') return fmtDay(ex);
-    if (STATE.licFailed) return '—';
-    if (!STATE.licLoaded) return '…';
-    return 'مدى الحياة';
-  }
+
   function expOf(d) { var e = STATE.lic[String(d.deviceCode || '').toUpperCase()]; if (!e || e === '-' || e === '0') return ''; return String(e); }
 
   function isM() { return document.documentElement.classList.contains('inapp'); }
@@ -1310,7 +1261,7 @@
       + '<div class="idl">' + (isRevoked(d) ? '<span class="chip lock">موقوف من السيرفر</span>' : '') + ident + '</div>'
       + '<div class="l3"><span class="k">كود الجهاز</span><span class="code">' + d.deviceCode + '</span></div>'
       + '<div class="g2"><div class="cell"><b>آخر اتصال</b><span class="num">' + fmtDT2(d.lastSeen) + '</span></div>'
-      + '<div class="cell"><b>الانتهاء</b><span class="num">' + expText(d) + '</span></div></div>'
+      + '</div>'
       + (inapp ? actsHtml : '')
       + '</div>';
   }
@@ -1376,7 +1327,6 @@
         + '<div class="cf"><b>صاحب المكان</b><span>' + esc(d.contact || d.company || '—') + '</span></div>'
         + '<div class="cf"><b>التليفون</b><span dir="ltr" style="text-align:right">' + (d.phone || '—') + '</span></div>'
         + '<div class="cf"><b>آخر اتصال</b><span>' + fmtDate(d.lastSeen) + '</span></div>'
-        + '<div class="cf"><b>الانتهاء</b><span>' + expText(d) + '</span></div>'
         + '<div class="cf wide"><b>كود الجهاز</b><span class="codeln">' + d.deviceCode + '</span></div>'
         + '</div><div class="cacts">' + acts + '</div></div>';
     }).join('');
@@ -1749,13 +1699,10 @@
         + '<td data-l="الجهاز" class="devname">' + esc(d.deviceName || '—') + '<span class="csm">' + d.deviceCode + '</span></td>'
         + '<td data-l="كود الجهاز"><span class="code">' + d.deviceCode + '</span></td>'
         + '<td data-l="الحالة"><span class="chip ' + cls + '">' + label + '</span></td>'
-        + '<td data-l="الانتهاء" class="muted">' + expText(d) + '</td>'
         + '<td data-l="آخر اتصال" class="muted">' + fmtDT2(d.lastSeen) + '</td>'
         + '<td class="acts"><div class="btns"><span class="chip">' + (LBL[STATE.busy[d.deviceCode]] || '…') + '</span></div></td></tr>';
     }
     var actions = devActs(d, false);
-    var exv = expText(d);
-    var exHtml = (exv === 'مدى الحياة') ? '<span class="chip life">مدى الحياة</span>' : exv;
     return '<tr id="row-' + d.deviceCode + '">'
       + '<td data-l="المنشأة" class="' + (d.company ? '' : 'dash') + '">' + esc(d.company || '—') + '</td>'
       + '<td data-l="صاحب المكان" class="' + (d.contact ? '' : 'dash') + '">' + esc(d.contact || '—') + '</td>'
@@ -1763,7 +1710,6 @@
       + '<td data-l="الجهاز" class="devname">' + esc(d.deviceName || '—') + '<span class="csm">' + d.deviceCode + '</span></td>'
       + '<td data-l="كود الجهاز">' + codeCell + '</td>'
       + '<td data-l="الحالة"><span class="chip ' + cls + '">' + label + '</span>' + (isRevoked(d) ? ' <span class="chip lock">موقوف من السيرفر</span>' : '') + '</td>'
-      + '<td data-l="الانتهاء" class="muted">' + exHtml + '</td>'
       + '<td data-l="آخر اتصال" class="muted">' + fmtDT2(d.lastSeen) + '</td>'
       + '<td class="acts"><div class="btns">' + actions + '</div></td></tr>';
   }
@@ -1875,7 +1821,7 @@
     if (!v && STATE.licFailed) {
       w.style.display = 'block';
       w.innerHTML = '<div style="background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.5);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:12.5px;line-height:1.7;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">'
-        + '<span style="color:#ffd166">مش قادر أقرأ بيانات الترخيص — تواريخ الانتهاء مش ظاهرة دلوقتي.</span>'
+        + ''
         + '<button onclick="retryLic()" style="padding:7px 14px;font-size:12px">حدّث</button></div>';
       return;
     }
@@ -2052,9 +1998,7 @@
   function ibtn(d, action, title, cls, icon) {
     return '<button class="ibtn ' + cls + '" title="' + title + '" aria-label="' + title + '" onclick="act(\'' + d.deviceCode + '\',\'' + action + '\',this)">' + icon + '</button>';
   }
-  function idate(d, title) {
-    return '<button class="ibtn teal" title="' + title + '" aria-label="' + title + '" onclick="setExpDev(\'' + d.deviceCode + '\',\'' + d.program + '\')">' + BI.cal + '</button>';
-  }
+
   function openVersion() {
     if (window.MixoraNative && window.MixoraNative.version) {
       try { window.MixoraNative.version(); return; } catch (e) {}
@@ -2313,7 +2257,7 @@
   }
 
   var REQ_HEAD = '<tr><th>رقم الطلب</th><th>الاسم</th><th>النشاط</th><th>الواتساب</th><th>المحافظة</th><th>الفروع</th><th>كود الجهاز</th><th>البرنامج</th><th>التاريخ</th><th>الحالة</th><th>إجراءات</th></tr>';
-  var DEV_HEAD = '<tr><th>المنشأة</th><th>صاحب المكان</th><th>التليفون</th><th>الجهاز</th><th>كود الجهاز</th><th>الحالة</th><th>الانتهاء</th><th>آخر اتصال</th><th>إجراءات</th></tr>';
+  var DEV_HEAD = '<tr><th>المنشأة</th><th>صاحب المكان</th><th>التليفون</th><th>الجهاز</th><th>كود الجهاز</th><th>الحالة</th><th>آخر اتصال</th><th>إجراءات</th></tr>';
 
   function setDeviceHead() {
     var tb = document.querySelector('.tablewrap table');
