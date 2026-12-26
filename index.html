@@ -1571,7 +1571,7 @@
     var tb = document.querySelector('.tablewrap table');
     if (tb) { tb.classList.remove('dev', 'no-org', 'req'); tb.classList.add('trials'); }
     var th = document.querySelector('.tablewrap table thead');
-    if (th) th.innerHTML = '<tr><th>العميل</th><th>التليفون</th><th>البرنامج</th><th>كود الجهاز</th><th>التسليم</th><th>الحالة</th><th>التجارب</th><th>التمديد</th><th>الكود</th><th>إجراءات</th></tr>';
+    if (th) { th.innerHTML = '<tr><th>العميل</th><th>التليفون</th><th>البرنامج</th><th>كود الجهاز</th><th>التسليم</th><th>الحالة</th><th>التجارب</th><th>التمديد</th><th>الكود</th><th>إجراءات</th></tr>'; th.setAttribute('data-kind', 'trials'); }
     var rows = document.getElementById('rows');
     var cards = document.getElementById('cards');
     if (cards) cards.className = 'cards trials';
