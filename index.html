@@ -224,6 +224,8 @@
     .ibtn.ok:hover:not(:disabled){background:rgba(62,203,128,.2);border-color:rgba(62,203,128,.55)}
     .ibtn.no{color:#ff9d8f;background:rgba(255,122,102,.10);border-color:rgba(255,122,102,.3)}
     .ibtn.no:hover:not(:disabled){background:rgba(255,122,102,.2);border-color:rgba(255,122,102,.55)}
+    .ibtn.warn{color:#ffd166;background:rgba(255,209,102,.12);border-color:rgba(255,209,102,.38)}
+    .ibtn.warn:hover:not(:disabled){background:rgba(255,209,102,.22);border-color:rgba(255,209,102,.6)}
     .ibtn.teal{color:#5fdcc4;background:rgba(55,194,168,.10);border-color:rgba(55,194,168,.32)}
     .ibtn.teal:hover:not(:disabled){background:rgba(55,194,168,.2);border-color:rgba(55,194,168,.55)}
     .btns{gap:6px}
@@ -310,7 +312,7 @@
     .tablewrap table.req th:last-child,.tablewrap table.req td.acts{width:96px;min-width:96px;max-width:96px}
     /* === عمود الأزرار: قاعدة واحدة محسوبة === */
     .tablewrap th:last-child,.tablewrap td.acts{width:120px;min-width:120px;max-width:120px;padding:8px 4px;text-align:center}
-    .tablewrap td.acts .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+    .tablewrap td.acts .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
     .tablewrap td.acts .ibtn{width:32px;height:32px;min-width:32px;border-radius:9px;background:#0d2733;border:1px solid #17394a}
     .tablewrap td.acts .ibtn:hover{background:#12414f;border-color:#1f5568}
     .tablewrap td.acts .ibtn svg{width:18px!important;height:18px!important}
@@ -318,6 +320,8 @@
     .tablewrap td.acts .ibtn.no:hover{background:#4d1a29}
     .tablewrap td.acts .ibtn.ok{background:#0e3a31;border-color:#1a6353;color:#7ff0cf}
     .tablewrap td.acts .ibtn.teal{background:#0d2f3b;border-color:#1b5568;color:#8ff0ff}
+    .tablewrap td.acts .ibtn.warn{background:#3a2f10;border-color:#7a6320;color:#ffd166}
+    .tablewrap td.acts .ibtn.warn:hover{background:#4a3c14;border-color:#9a7d28}
     .tablewrap table.dev th:last-child,.tablewrap table.dev td.acts{width:110px;min-width:110px;max-width:110px}
     .tablewrap table.dev td.acts .btns{flex-wrap:nowrap;gap:4px;justify-content:center}
     @media (max-width:1199px){
@@ -1410,7 +1414,7 @@
         + ia('تمديد بعدد فواتير', BI.extend, 'trialExtendAsk(\'' + t.id + '\',this)', '')
         + (st === 'stopped'
           ? ia('إرجاع', BI.rotate, 'trialStatus(\'' + t.id + '\',\'trial\')', 'ok')
-          : ia('إيقاف', BI.pause, 'trialStatus(\'' + t.id + '\',\'stopped\')', 'no'))
+          : ia('إيقاف', BI.pause, 'trialStatus(\'' + t.id + '\',\'stopped\')', 'warn'))
         + delIcons;
     };
     if (rows) rows.innerHTML = list.map(function (t) {
@@ -1732,7 +1736,7 @@
     } else if (st === 'stopped' || st === 'locked' || isRevoked(d)) {
       out = ibtn(d, 'resume', 'تشغيل', 'ok', BI.play) + ibtn(d, 'delete', 'حذف', 'no', BI.trash);
     } else {
-      out = ibtn(d, 'stop', 'إيقاف', 'no', BI.pause) + ibtn(d, 'delete', 'حذف', 'no', BI.trash);
+      out = ibtn(d, 'stop', 'إيقاف', 'warn', BI.pause) + ibtn(d, 'delete', 'حذف', 'no', BI.trash);
     }
     if (inapp) {
       var wa = String(d.phone || '').replace(/[^0-9]/g, '');
@@ -1831,6 +1835,7 @@
     });
   }
   function renderTrash() {
+    var _f0 = document.getElementById('filters'); if (_f0) _f0.innerHTML = '';
     var th = document.querySelector('.tablewrap table thead');
     if (th) { th.innerHTML = '<tr><th>النوع</th><th>الاسم</th><th>الكود / الرقم</th><th>البرنامج</th><th>تاريخ الحذف</th><th>إجراءات</th></tr>'; th.setAttribute('data-kind', 'trash'); }
     var g = document.getElementById('gen'); if (g) g.style.display = 'none';
