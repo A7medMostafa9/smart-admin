@@ -1461,7 +1461,7 @@
   }
   function renderNav() {
     var items = [['dash', 'لوحة التحكم', IC.dash, ''], ['devices', 'أجهزتي', IC.devices, STATE.devices.length],
-                 ['trial-requests', 'طلبات التجربة', IC.req, (STATE.requests || []).filter(function (r) { return r.status !== 'تم'; }).length],
+                 ['trial-requests', 'طلبات التجربة', IC.req, (STATE.requests || []).length],
                  ['trials', 'العملاء التجريبيين', IC.trials, (STATE.trials || []).length],
                  ['gen', 'مولّد أكواد يدوي', IC.gen, ''],
                  ['trash', 'سلة المحذوفات', IC.trash, ((STATE.trash || []).length || (STATE.hiddenRaw || []).length)]];
