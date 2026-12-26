@@ -795,7 +795,8 @@
     var days = document.getElementById('gdays').value;
     if (days === '-1') days = (document.getElementById('gcustom').value || '0');
     var dnum = Number(days); if (isNaN(dnum) || dnum < 0) dnum = 0;
-    if (!name.trim()) { toast('اكتب اسم العميل'); return; }
+    // مفيش حقل اسم في شاشة التوليد اليدوي — الشرط القديم كان بيقرا window.name (فاضي دايمًا)
+    // فكان بيمنع التوليد برسالة «اكتب اسم العميل» من غير أي حقل يكتب فيه
     var unb = document.getElementById('gunb') && document.getElementById('gunb').checked;
     if (unb) {
       var outU = document.getElementById('gout'); outU.style.display = 'block';
@@ -2048,9 +2049,12 @@
       render();
     }, function () {
       STATE.licFailed = true; render();
-      // محاولة تانية لوحدها بعد 4 ثواني — غالبًا كانت لحظة إعادة نشر على السيرفر
+      // إعادة محاولة تلقائية بفاصل متزايد (2 · 4 · 8 · 15 ثانية) — غالبًا لحظة إعادة نشر على السيرفر
       STATE.licTries = (STATE.licTries || 0) + 1;
-      if (STATE.licTries <= 2) setTimeout(function () { if (STATE.licFailed) loadLicences(); }, 4000);
+      var _delays = [2000, 4000, 8000, 15000];
+      if (STATE.licTries <= _delays.length) {
+        setTimeout(function () { if (STATE.licFailed) loadLicences(); }, _delays[STATE.licTries - 1]);
+      }
     });
   }
   // مصالحة خفيفة بعد أي إجراء: نداء واحد بس (a=list) بيحدّث الرخص والإيقاف وسلة المحذوفات.
