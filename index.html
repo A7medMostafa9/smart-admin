@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>إدارة التفعيل</title>
+  <title>SMART — إدارة التفعيل</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
@@ -479,6 +479,21 @@
     .tablewrap table.req th:last-child,.tablewrap table.req td.acts{width:92px;min-width:92px;max-width:92px}
     .tablewrap table.req th:nth-child(9),.tablewrap table.req td:nth-child(9){width:96px;min-width:96px;padding-left:2px;padding-right:2px}
     .tablewrap td.acts{white-space:nowrap}
+    .toastbox{position:fixed;left:16px;bottom:16px;z-index:1200;display:flex;flex-direction:column;gap:8px}
+    .toast{padding:11px 15px;border-radius:10px;font-size:13px;max-width:440px;line-height:1.8;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .4s,transform .4s}
+    .toast.good{background:#0d3a33;color:#bff7e6;border:1px solid #1c6b58}
+    .toast.bad{background:#3b1520;color:#ffd7de;border:1px solid #7a2436}
+    .toast.out{opacity:0;transform:translateY(8px)}
+    .uiover{position:fixed;inset:0;z-index:1300;background:rgba(3,14,20,.74);display:flex;align-items:center;justify-content:center;padding:18px}
+    .uicard{width:min(460px,94vw);background:#0b2230;border:1px solid #1b3d4f;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+    .uihd{padding:14px 16px;font-weight:700;color:#eaf7fb;border-bottom:1px solid #14313f;font-size:14px}
+    .uibody{padding:16px;color:#b9d4de;font-size:13.5px;line-height:1.9;white-space:pre-wrap}
+    .uifield{width:100%;margin-top:10px;padding:10px;border-radius:9px;border:1px solid #1b3d4f;background:#071a24;color:#eaf7fb;font:inherit}
+    .uifoot{display:flex;gap:8px;justify-content:flex-start;padding:12px 16px;border-top:1px solid #14313f}
+    .uibtn{padding:9px 18px;border-radius:9px;border:1px solid #1b3d4f;background:#0e2b39;color:#dff3fa;font:inherit;cursor:pointer}
+    .uibtn.ok{background:#0d5c4a;border-color:#12856a;color:#e8fff8}
+    .uibtn.danger{background:#6b1b2a;border-color:#a3293f;color:#ffe6ea}
+    .uibtn.ghost{background:transparent;color:#9fc2cf}
     button,.ibtn,a,select,label,.chip,.tab,.flt,.stat,[onclick],.gdev{cursor:pointer}
     input:not([type=checkbox]):not([type=radio]),textarea{cursor:text}
     .tablewrap td.acts .ibtn{margin:0;width:22px;height:22px;min-width:22px}
@@ -498,7 +513,7 @@
 
   <div class="boot-card" id="boot">
     <div class="boot-logo">SS</div>
-    <div class="boot-title">مرحبًا بك في إدارة التفعيل</div>
+    <div class="boot-title">مرحبًا بك في SMART</div>
     <div class="boot-sub">Super Sale</div>
     <div class="spinner"></div>
     <p class="muted" style="font-size:12px">بنتأكد من التوكن المحفوظ…</p>
@@ -506,7 +521,7 @@
 
   <div class="login" id="login" style="display:none">
     <div class="boot-logo">SS</div>
-    <div class="boot-title" style="text-align:center">مرحبًا بك في إدارة التفعيل</div>
+    <div class="boot-title" style="text-align:center">مرحبًا بك في SMART</div>
     <div class="boot-sub" style="text-align:center;margin-bottom:16px">Super Sale</div>
     <h3 style="font-size:15px">دخول الأدمن</h3>
     <p class="muted" style="margin-top:6px">اكتب توكن الأدمن اللي طلع من setupAdminToken في سكربت جوجل.</p>
@@ -518,7 +533,7 @@
 
   <div class="shell" id="app" style="display:none">
    <aside class="side">
-     <div class="brand"><div class="logo">A</div><div><b style="font-size:13.5px">إدارة التفعيل</b><span style="display:block;font-size:10px;color:#8fc3d4;letter-spacing:1px">SUPER SALE · MIXORA</span></div></div>
+     <div class="brand"><div class="logo">A</div><div><b style="font-size:13.5px">إدارة التفعيل</b><span style="display:block;font-size:10px;color:#8fc3d4;letter-spacing:1px">SMART</span></div></div>
      <nav class="nav" id="nav"></nav>
      <div class="sfoot"><span id="who">—</span><br>الصفحة بتفتح من الموبايل والكمبيوتر</div>
    </aside>
@@ -737,7 +752,7 @@
     var days = document.getElementById('gdays').value;
     if (days === '-1') days = (document.getElementById('gcustom').value || '0');
     var dnum = Number(days); if (isNaN(dnum) || dnum < 0) dnum = 0;
-    if (!dev) { alert('اكتب كود الجهاز'); return; }
+    if (!name.trim()) { toast('اكتب اسم العميل'); return; }
     var unb = document.getElementById('gunb') && document.getElementById('gunb').checked;
     if (unb) {
       var outU = document.getElementById('gout'); outU.style.display = 'block';
@@ -832,7 +847,7 @@
   }
   function copyCode() {
     var t = document.getElementById('gcode').textContent;
-    if (t && t.indexOf('-') > 0) { navigator.clipboard.writeText(t); alert('اتنسخ'); }
+    if (t && t.indexOf('-') > 0) { navigator.clipboard.writeText(t); toast('اتنسخ'); }
   }
   function retry() {
     var rb = document.getElementById('retryBtn'); if (rb) rb.style.display = 'none';
@@ -882,25 +897,32 @@
   function renewDev(code, program) {
     var d = STATE.devices.filter(function (x) { return x.deviceCode === code && x.program === program; })[0] || {};
     var cur = expOf(d);
-    if (!confirm('تجديد سنة للجهاز ' + code + '؟\n' + (cur ? 'الانتهاء الحالي: ' + fmtDay(cur) : 'لسه مفيش انتهاء') + '\nهيتحسب سنة من النهارده.')) return;
+    uiConfirm({ title: 'تجديد سنة', ok: 'تجديد', text: 'تجديد سنة للجهاز ' + code + '؟\n' + (cur ? 'الانتهاء الحالي: ' + fmtDay(cur) : 'لسه مفيش انتهاء') + '\nهيتحسب سنة من النهارده.',
+      onOk: function () { doRenew(); } });
+    return;
+    function doRenew() {
     renewApi(code, program, '', 365, function (res) {
-      if (!res.ok) { alert('مش قادر أجدّد: ' + (res.error || '')); return; }
-      alert('اتجدد لحد ' + fmtDay(res.expires) + (res.pushed === false ? ('\n\nالكود اتولد بس ما وصلش للسيرفر. ابعت الكود ده للعميل يدوي:\n' + (res.code || '(مفيش كود)')) : ''));
+      if (!res.ok) { toast('مش قادر أجدّد: ' + (res.error || '')); return; }
+      toast('اتجدد لحد ' + fmtDay(res.expires) + (res.pushed === false ? ('\n\nالكود اتولد بس ما وصلش للسيرفر. ابعت الكود ده للعميل يدوي:\n' + (res.code || '(مفيش كود)')) : ''));
       load();
     });
+  }
   }
   function setExpDev(code, program) {
     var d = STATE.devices.filter(function (x) { return x.deviceCode === code && x.program === program; })[0] || {};
     var cur = expOf(d);
-    var v = prompt('تاريخ الانتهاء الجديد (سنة-شهر-يوم)', cur || '');
+    uiPrompt({ title: 'تاريخ الانتهاء الجديد', text: 'اكتب التاريخ بالشكل 2027-01-31', value: cur || '', onOk: function (v) { setExpApply(code, program, v); } });
+    return;
+  }
+  function setExpApply(code, program, v) {
     if (!v) return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.trim())) { alert('التاريخ لازم يكون بالشكل 2027-01-31'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.trim())) { toast('التاريخ لازم يكون بالشكل 2027-01-31'); return; }
     var yy = +v.trim().slice(0, 4), mm = +v.trim().slice(5, 7), dd = +v.trim().slice(8, 10);
     var dt = new Date(yy, mm - 1, dd);
-    if (isNaN(dt.getTime()) || dt.getFullYear() !== yy || dt.getMonth() + 1 !== mm || dt.getDate() !== dd) { alert('التاريخ ده مش موجود في التقويم — اكتب تاريخ حقيقي'); return; }
+    if (isNaN(dt.getTime()) || dt.getFullYear() !== yy || dt.getMonth() + 1 !== mm || dt.getDate() !== dd) { toast('التاريخ ده مش موجود في التقويم — اكتب تاريخ حقيقي'); return; }
     renewApi(code, program, v.trim(), 0, function (res) {
-      if (!res.ok) { alert('مش قادر أعدّل: ' + (res.error || '')); return; }
-      alert('بقى بينتهي ' + fmtDay(res.expires) + (res.pushed === false ? ('\n\nالكود اتولد بس ما وصلش للسيرفر. ابعت الكود ده للعميل يدوي:\n' + (res.code || '(مفيش كود)')) : ''));
+      if (!res.ok) { toast('مش قادر أعدّل: ' + (res.error || '')); return; }
+      toast('بقى بينتهي ' + fmtDay(res.expires) + (res.pushed === false ? ('\n\nالكود اتولد بس ما وصلش للسيرفر. ابعت الكود ده للعميل يدوي:\n' + (res.code || '(مفيش كود)')) : ''));
       load();
     });
   }
@@ -934,17 +956,17 @@
               + '<span class="codeln" dir="ltr">' + x.d + (x.n ? ' · ' + x.n : '') + '</span>'
               + ia('رجّع الجهاز', BI.rotate, 'restoreDev(\'' + x.d + '\',this)', 'ok') + '</div>';
           }).join('') : '<div class="mut">سلة المحذوفات فاضية</div>');
-    }, function (err) { alert('مش قادر أقرأ المحذوفة: ' + err); });
+    }, function (err) { toast('مش قادر أقرأ المحذوفة: ' + err); });
   }
   function restoreDev(code, el) {
     if (el) el.disabled = true;
     callApi('action=adminHide&token=' + encodeURIComponent(TOKEN) + '&deviceCode=' + encodeURIComponent(code) + '&show=1', function (res) {
-      if (!res || !res.ok) { alert('مش قادر أرجّع: ' + (res && (res.error || res.err))); if (el) el.disabled = false; return; }
+      if (!res || !res.ok) { toast('مش قادر أرجّع: ' + (res && (res.error || res.err))); if (el) el.disabled = false; return; }
       STATE.trash = (STATE.trash || []).filter(function (x) { return x.deviceCode !== code; });
       loadTrash(); load();
-      if (res.revErr) alert('الجهاز رجع بس لسه في قايمة الإيقاف: ' + res.revErr);
-      else if (res.licErr) alert('الجهاز رجع بس الترخيص فيه مشكلة: ' + res.licErr);
-    }, function (err) { alert('مش قادر أرجّع: ' + err); if (el) el.disabled = false; });
+      if (res.revErr) toast('الجهاز رجع بس لسه في قايمة الإيقاف: ' + res.revErr);
+      else if (res.licErr) toast('الجهاز رجع بس الترخيص فيه مشكلة: ' + res.licErr);
+    }, function (err) { toast('مش قادر أرجّع: ' + err); if (el) el.disabled = false; });
   }
   /** بعد الرجوع من سلة المحذوفات: لو الجهاز موبايل ومسجل في قايمة الإيقاف، نشيله منها. */
   function clearRevokeFor(code, program) {
@@ -957,7 +979,7 @@
 
     callApi('action=adminAction&token=' + encodeURIComponent(TOKEN) + '&program=' + encodeURIComponent(prog)
       + '&deviceCode=' + encodeURIComponent(up) + '&do=resume', function (res) {
-        if (res && res.ok) load(); else if (res && res.revErr) alert('الجهاز رجع بس الإيقاف لسه: ' + res.revErr);
+        if (res && res.ok) load(); else if (res && res.revErr) toast('الجهاز رجع بس الإيقاف لسه: ' + res.revErr);
       }, function () {});
   }
   function fmtDate(x) { return fmtDT(x); }
@@ -1127,9 +1149,9 @@
 
   function closeTrialLog() { var b = document.getElementById('trialLog'); if (b) { b.style.display = 'none'; b.innerHTML = ''; } }
   function openTrialLog(id, code, prog) {
-    if (!code) { alert('سجّل كود الجهاز الأول'); return; }
+    if (!code) { toast('سجّل كود الجهاز الأول'); return; }
     callApi('action=trialCodes&token=' + encodeURIComponent(TOKEN) + '&deviceCode=' + encodeURIComponent(code), function (res) {
-      if (!res || !res.ok) { alert('مش قادر أقرأ السجل: ' + ((res && (res.error || res.err)) || '')); return; }
+      if (!res || !res.ok) { toast('مش قادر أقرأ السجل: ' + ((res && (res.error || res.err)) || '')); return; }
       var t = (STATE.trials || []).filter(function (x) { return String(x.id) === String(id); })[0] || {};
       var rows = (res.codes || []).map(function (c) {
         if (c.type === 'move') {
@@ -1152,24 +1174,24 @@
         + '<div class="lgbody">' + (rows || '<div class="muted">مفيش أكواد اتولدت للعميل ده لسه</div>') + '</div>'
         + '<div class="lgfoot"><button onclick="trialCodeGen(\'' + id + '\',\'' + code + '\',\'' + (prog || t.program || 'super-sale-desktop') + '\',this)">توليد كود تفعيل جديد</button></div></div>';
       box.style.display = 'flex';
-    }, function (err) { alert('مش قادر أقرأ السجل: ' + err); });
+    }, function (err) { toast('مش قادر أقرأ السجل: ' + err); });
   }
   function trialAdd(el) {
     var name = (document.getElementById('trName') || {}).value || '';
     var phone = (document.getElementById('trPhone') || {}).value || '';
     var dev = cleanDev((document.getElementById('trDev') || {}).value || '');
     var prog = (document.getElementById('trProg') || {}).value || 'super-sale-desktop';
-    if (!dev) { alert('اكتب كود الجهاز'); return; }
+    if (!dev) { toast('اكتب كود الجهاز'); return; }
     if (el) el.disabled = true;
     callApi('action=trialSave&token=' + encodeURIComponent(TOKEN) + '&program=' + encodeURIComponent(prog)
       + '&deviceCode=' + encodeURIComponent(dev) + '&name=' + encodeURIComponent(name) + '&phone=' + encodeURIComponent(phone),
       function (res) {
         if (el) el.disabled = false;
-        if (!res || !res.ok) { alert('مش قادر أضيف: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+        if (!res || !res.ok) { toast('مش قادر أضيف: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
         STATE.lastCode = '';
         loadTrials();
       },
-      function (err) { if (el) el.disabled = false; alert('مش قادر أضيف: ' + err); });
+      function (err) { if (el) el.disabled = false; toast('مش قادر أضيف: ' + err); });
   }
   function trialCodeGen(id, code, prog, el) {
     if (el) el.disabled = true;
@@ -1177,53 +1199,59 @@
       + '&deviceCode=' + encodeURIComponent(code) + '&id=' + encodeURIComponent(id),
       function (res) {
         if (el) el.disabled = false;
-        if (!res || !res.ok || !res.activationCode) { alert('مش قادر أولّد كود: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+        if (!res || !res.ok || !res.activationCode) { toast('مش قادر أولّد كود: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
         STATE.lastCode = res.activationCode;
         STATE.lastNote = 'كود تفعيل دائم للجهاز ' + res.deviceCode;
         loadTrials();
         setTimeout(function () { openTrialLog(id, res.deviceCode, prog); }, 400);
       },
-      function (err) { if (el) el.disabled = false; alert('مش قادر أولّد كود: ' + err); });
+      function (err) { if (el) el.disabled = false; toast('مش قادر أولّد كود: ' + err); });
   }
   function trialSent(id) {
     callApi('action=trialSave&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id) + '&sentTo=' + encodeURIComponent('واتساب'),
-      function (res) { if (!res || !res.ok) { alert('مش قادر أسجّل الإرسال: ' + ((res && (res.error || res.err)) || '')); return; } loadTrials(); },
-      function (err) { alert('مش قادر أسجّل الإرسال: ' + err); });
+      function (res) { if (!res || !res.ok) { toast('مش قادر أسجّل الإرسال: ' + ((res && (res.error || res.err)) || '')); return; } loadTrials(); },
+      function (err) { toast('مش قادر أسجّل الإرسال: ' + err); });
   }
   function trialSetDev(id, el) {
     var inp = document.getElementById('dev-' + id);
     var code = cleanDev((inp && inp.value) || '');
-    if (!code) { alert('اكتب كود الجهاز'); return; }
+    if (!code) { toast('اكتب كود الجهاز'); return; }
     if (el) el.disabled = true;
     callApi('action=trialSave&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id) + '&deviceCode=' + encodeURIComponent(code),
       function (res) {
         if (el) el.disabled = false;
-        if (!res || !res.ok) { alert('مش قادر أحفظ كود الجهاز: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+        if (!res || !res.ok) { toast('مش قادر أحفظ كود الجهاز: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
         loadTrials();
       },
-      function (err) { if (el) el.disabled = false; alert('مش قادر أحفظ كود الجهاز: ' + err); });
+      function (err) { if (el) el.disabled = false; toast('مش قادر أحفظ كود الجهاز: ' + err); });
   }
   function reqConvert(num, el) {
+    uiConfirm({ title: 'تم التواصل', ok: 'تم', text: 'الطلب ' + num + ' اتعمله تواصل؟\nهينتقل للعملاء التجريبيين ويختفي من طلبات التجربة.',
+      onOk: function () { doConvert(); } });
+    return;
+    function doConvert() {
     if (el) el.disabled = true;
     callApi('action=requestAction&token=' + encodeURIComponent(TOKEN) + '&requestNumber=' + encodeURIComponent(num) + '&do=convert',
       function (res) {
         if (el) el.disabled = false;
-        if (!res || !res.ok) { alert('مش قادر أحوّل: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+        if (!res || !res.ok) { toast('مش قادر أحوّل: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
         loadRequests(); loadTrials();
       },
-      function (err) { if (el) el.disabled = false; alert('مش قادر أحوّل: ' + err); });
+      function (err) { if (el) el.disabled = false; toast('مش قادر أحوّل: ' + err); });
+    }
   }
   function trialStatus(id, st) {
     callApi('action=trialSave&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id) + '&status=' + encodeURIComponent(st),
-      function (res) { if (!res || !res.ok) { alert('مش قادر أغيّر الحالة: ' + ((res && (res.error || res.err)) || '')); return; } loadTrials(); },
-      function (err) { alert('مش قادر أغيّر الحالة: ' + err); });
+      function (res) { if (!res || !res.ok) { toast('مش قادر أغيّر الحالة: ' + ((res && (res.error || res.err)) || '')); return; } loadTrials(); },
+      function (err) { toast('مش قادر أغيّر الحالة: ' + err); });
   }
   function trialExtendAsk(id, el) {
-    var n = window.prompt('عدد الفواتير اللي التمديد بيضيفها؟', '10');
-    if (n === null) return;
-    n = Number(String(n).replace(/[^0-9]/g, ''));
-    if (!(n > 0)) { alert('اكتب عدد فواتير صحيح'); return; }
-    trialExtend(id, el, n);
+    uiPrompt({ title: 'تمديد بعدد فواتير', text: 'عدد الفواتير اللي التمديد بيضيفها؟', value: '10', dir: 'ltr',
+      onOk: function (n) {
+        n = Number(String(n).replace(/[^0-9]/g, ''));
+        if (!(n > 0)) { toast('اكتب عدد فواتير صحيح'); return; }
+        trialExtend(id, el, n);
+      } });
   }
   function trialExtend(id, el, count) {
     var inp = document.getElementById('ext-' + id);
@@ -1242,35 +1270,49 @@
       function (err) { if (el) el.disabled = false; STATE.trErr = 'مش قادر أمدّد: ' + err; render(); });
   }
   function trialDone(id, el) {
+    uiConfirm({ title: 'تم الشراء', ok: 'تم', text: 'العميل ده اشترى؟\nهينتقل من العملاء التجريبيين لأجهزتي.',
+      onOk: function () { doDone(); } });
+    return;
+    function doDone() {
     if (el) el.disabled = true;
     callApi('action=trialMove&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id), function (res) {
       if (el) el.disabled = false;
-      if (!res || !res.ok) { alert('مش قادر أنقل العميل: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+      if (!res || !res.ok) { toast('مش قادر أنقل العميل: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
       loadTrials(); load();
-    }, function (err) { if (el) el.disabled = false; alert('مش قادر أنقل العميل: ' + err); });
+    }, function (err) { if (el) el.disabled = false; toast('مش قادر أنقل العميل: ' + err); });
+    }
   }
   function devSaveCode(from, prog) {
     var inp = document.getElementById('dcode-' + from);
     var code = cleanDev((inp && inp.value) || '');
-    if (!code) { alert('اكتب كود الجهاز'); return; }
+    if (!code) { toast('اكتب كود الجهاز'); return; }
     callApi('action=devSetCode&token=' + encodeURIComponent(TOKEN) + '&program=' + encodeURIComponent(prog)
       + '&fromCode=' + encodeURIComponent(from) + '&deviceCode=' + encodeURIComponent(code), function (res) {
-      if (!res || !res.ok) { alert('مش قادر أسجّل الكود: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+      if (!res || !res.ok) { toast('مش قادر أسجّل الكود: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
       load();
-    }, function (err) { alert('مش قادر أسجّل الكود: ' + err); });
+    }, function (err) { toast('مش قادر أسجّل الكود: ' + err); });
   }
   function purgeDev(code, el) {
-    if (!confirm('حذف نهائي للكود ' + code + '؟\nالجهاز هيتمسح من كل السجلات، والكود هيفضل موقوف على السيرفر فمش هيشتغل تاني.')) return;
+    uiConfirm({ title: 'حذف نهائي', danger: true, ok: 'حذف نهائي',
+      text: 'حذف نهائي للكود ' + code + '؟\nهيتمسح من كل السجلات، والكود هيفضل موقوف على السيرفر فمش هيشتغل تاني.',
+      onOk: function () { doPurge(); } });
+    return;
+    function doPurge() {
     if (el) el.disabled = true;
     callApi('action=adminPurge&token=' + encodeURIComponent(TOKEN) + '&deviceCode=' + encodeURIComponent(code), function (res) {
       if (el) el.disabled = false;
-      if (!res || !res.ok) { alert('مش قادر أحذف نهائي: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+      if (!res || !res.ok) { toast('مش قادر أحذف نهائي: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
       loadTrash(); load();
-    }, function (err) { if (el) el.disabled = false; alert('مش قادر أحذف نهائي: ' + err); });
+    }, function (err) { if (el) el.disabled = false; toast('مش قادر أحذف نهائي: ' + err); });
+    }
   }
   function trialDelAsk(id) { STATE.trConfirm = id; render(); }
   function trialDelCancel() { STATE.trConfirm = 0; render(); }
   function trialDel(id, el) {
+    uiConfirm({ title: 'حذف عميل تجريبي', danger: true, ok: 'حذف', text: 'حذف العميل ده من القايمة؟\nهيروح سلة المحذوفات وينفع ترجّعه.',
+      onOk: function () { doDel(); } });
+    return;
+    function doDel() {
     if (el) el.disabled = true;
     callApi('action=trialDelete&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id),
       function (res) {
@@ -1280,6 +1322,7 @@
         loadTrials();
       },
       function (err) { if (el) el.disabled = false; STATE.trErr = 'مش قادر أحذف: ' + err; render(); });
+    }
   }
   function renderTrials() {
     var tw = document.querySelector('.tablewrap'); if (tw) tw.style.display = '';
@@ -1502,7 +1545,7 @@
     var progsw = document.getElementById('progsw');
     progsw.innerHTML = '';
     if (STATE.view === 'gen') { title.textContent = 'مولّد أكواد يدوي'; sub.textContent = 'كود تفعيل لجهاز أوفلاين — من غير ما يتصل بالسيرفر'; document.querySelector('.tablewrap').style.display = 'none'; document.getElementById('cards').innerHTML = ''; return; }
-    if (STATE.view === 'trash') { title.textContent = 'سلة المحذوفات'; sub.textContent = 'الأجهزة المحذوفة — تقدر ترجّع أي واحد'; renderTrash(); return; }
+    if (STATE.view === 'trash') { title.textContent = 'سلة المحذوفات'; sub.textContent = 'كل اللي اتحذف — أجهزة وطلبات وعملاء تجريبيين — تقدر ترجّع أي واحد'; renderTrash(); return; }
     if (STATE.view === 'trial-requests') { title.textContent = 'طلبات التجربة'; sub.textContent = 'طلبات النسخة التجريبية'; renderRequests(); return; }
     if (STATE.view === 'trials') { title.textContent = 'العملاء التجريبيين'; sub.textContent = 'التجارب، أكواد التفعيل الدائمة، والتمديد'; renderTrials(); return; }
     if (STATE.view !== 'devices') { title.textContent = 'لوحة التحكم'; sub.textContent = 'نظرة سريعة على الأجهزة والطلبات'; renderDash(); return; }
@@ -1571,7 +1614,7 @@
     var runner = api();
     if (!runner) return;
     runner.withSuccessHandler(function (res) {
-      if (res && res.ok && res.revPushed !== false) { STATE.revWarn = null; alert('تم'); load(); }
+      if (res && res.ok && res.revPushed !== false) { STATE.revWarn = null; toast('تم'); load(); }
       else { STATE.revWarn.err = (res && (res.revErr || res.error)) || 'لسه فاشل'; render(); }
     }).withFailureHandler(function (e) { STATE.revWarn.err = String(e); render(); })
       .adminAction(TOKEN, v.program, v.code, v.action);
@@ -1594,6 +1637,46 @@
     add: '<svg viewBox="0 0 24 24"><circle cx="9.4" cy="8" r="3.4"/><path d="M3.4 20c0-3.3 2.7-5.6 6-5.6 1 0 1.9.2 2.7.6M17.6 13.4v6M14.6 16.4h6"/></svg>',
     wa: '<svg viewBox="0 0 24 24"><path d="M12.04 2.5c-5.23 0-9.48 4.24-9.48 9.47 0 1.67.44 3.3 1.27 4.74L2.5 21.5l4.93-1.29a9.46 9.46 0 0 0 4.61 1.18c5.22 0 9.47-4.25 9.47-9.48 0-2.53-.99-4.91-2.78-6.7a9.4 9.4 0 0 0-6.69-2.71zm5.5 13.4c-.23.65-1.35 1.25-1.86 1.32-.5.08-.97.11-1.66-.1-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.37-.14-.2-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.77-.36l.56.01c.18 0 .42-.07.65.5.23.56.8 1.95.87 2.09.07.14.12.3.02.49-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.75 1.23 1.6 1.99 1.1.98 2.02 1.28 2.31 1.43.29.14.46.12.63-.07.17-.2.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.13.07.73-.16 1.38z"/></svg>'
   };
+  // ==== تنبيهات ونوافذ من تصميم الصفحة — مفيش alert/confirm/prompt بتاعة المتصفح ====
+  var CONFIRMED = {};
+  function toast(msg, kind) {
+    var box = document.getElementById('toastBox');
+    if (!box) { box = document.createElement('div'); box.id = 'toastBox'; box.className = 'toastbox'; document.body.appendChild(box); }
+    var bad = (kind === 'bad') || (!kind && /مش قادر|مش صحيح|خطأ|فشل|لازم|مرفوض/.test(String(msg)));
+    var t = document.createElement('div');
+    t.className = 'toast ' + (bad ? 'bad' : 'good');
+    t.textContent = String(msg);
+    box.appendChild(t);
+    setTimeout(function () { t.className += ' out'; }, 4200);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4900);
+  }
+  function closeUi() { var o = document.getElementById('uiOverlay'); if (o) o.parentNode.removeChild(o); }
+  function uiConfirm(o) {
+    closeUi();
+    var ov = document.createElement('div'); ov.id = 'uiOverlay'; ov.className = 'uiover';
+    ov.innerHTML = '<div class="uicard"><div class="uihd">' + esc(o.title || 'تأكيد') + '</div>'
+      + '<div class="uibody">' + esc(o.text || '') + '</div>'
+      + '<div class="uifoot"><button class="uibtn ghost" id="uiNo">إلغاء</button>'
+      + '<button class="uibtn ' + (o.danger ? 'danger' : 'ok') + '" id="uiYes">' + esc(o.ok || 'تأكيد') + '</button></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById('uiNo').onclick = function () { closeUi(); if (o.onCancel) o.onCancel(); };
+    document.getElementById('uiYes').onclick = function () { closeUi(); if (o.onOk) o.onOk(); };
+  }
+  function uiPrompt(o) {
+    closeUi();
+    var ov = document.createElement('div'); ov.id = 'uiOverlay'; ov.className = 'uiover';
+    ov.innerHTML = '<div class="uicard"><div class="uihd">' + esc(o.title || '') + '</div>'
+      + '<div class="uibody">' + (o.text ? esc(o.text) : '') + '<input class="uifield" id="uiInput" value="' + esc(o.value || '') + '" dir="' + (o.dir || 'ltr') + '"></div>'
+      + '<div class="uifoot"><button class="uibtn ghost" id="uiNo">إلغاء</button>'
+      + '<button class="uibtn ok" id="uiYes">' + esc(o.ok || 'تأكيد') + '</button></div></div>';
+    document.body.appendChild(ov);
+    var inp = document.getElementById('uiInput');
+    setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 60);
+    function go() { var v = inp.value; closeUi(); if (o.onOk) o.onOk(v); }
+    document.getElementById('uiNo').onclick = closeUi;
+    document.getElementById('uiYes').onclick = go;
+    inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  }
   /** زر إجراء بأيقونة فقط + tooltip عربي */
   function ia(title, icon, onclick, cls) {
     return '<button class="ibtn ' + (cls || '') + '" title="' + title + '" aria-label="' + title + '" onclick="' + onclick + '">' + icon + '</button>';
@@ -1668,48 +1751,80 @@
   }
   function pickProgram(key) { STATE.tab = key; STATE.filter = 'all'; render(); }
   function loadTrash() {
-    callApi('action=adminHidden&token=' + encodeURIComponent(TOKEN), function (res) {
-      if (res && res.ok && res.items) STATE.trash = res.items;
-      else if (res && res.ok && res.hidden) STATE.trash = res.hidden.map(function (c) { return { deviceCode: c }; });
-      else STATE.trash = [];
+    callApi('action=adminTrash&token=' + encodeURIComponent(TOKEN), function (res) {
+      var items = [];
+      if (res && res.ok) {
+        (res.devices || []).forEach(function (x) { items.push({ kind: 'device', kl: 'جهاز', key: x.deviceCode, name: x.name || x.owner || '', code: x.deviceCode, program: x.program, at: x.deletedAt, note: (x.known === false ? 'بدون بيانات قديمة' : (x.owner || '')) }); });
+        (res.requests || []).forEach(function (x) { items.push({ kind: 'request', kl: 'طلب تجربة', key: x.requestNumber, name: x.name, code: x.requestNumber, program: x.program, at: x.deletedAt, note: x.business || '' }); });
+        (res.trials || []).forEach(function (x) { items.push({ kind: 'trial', kl: 'عميل تجريبي', key: String(x.id), name: x.name, code: x.deviceCode || ('#' + x.id), program: x.program, at: x.deletedAt, note: x.phone || '' }); });
+      }
+      STATE.trash = items;
       STATE.trashErr = (res && !res.ok) ? (res.error || '') : '';
       render();
-    }, function (err) { STATE.trashErr = String(err); render(); });
+    }, function (err) { STATE.trash = []; STATE.trashErr = String(err); render(); });
+  }
+  function trashRestore(kind, key) {
+    var T = encodeURIComponent(TOKEN);
+    var q = kind === 'device' ? ('action=adminHide&token=' + T + '&deviceCode=' + encodeURIComponent(key) + '&show=1')
+      : kind === 'request' ? ('action=requestAction&token=' + T + '&requestNumber=' + encodeURIComponent(key) + '&do=restore')
+        : ('action=trialRestore&token=' + T + '&id=' + encodeURIComponent(key));
+    callApi(q, function (res) {
+      if (!res || !res.ok) { toast('مش قادر أرجّع: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+      toast('اترجّع لقسمه');
+      loadTrash(); load(); loadTrials(); loadRequests();
+    }, function (err) { toast('مش قادر أرجّع: ' + err); });
+  }
+  function trashPurge(kind, key, label) {
+    uiConfirm({
+      title: 'حذف نهائي', danger: true, ok: 'حذف نهائي',
+      text: 'حذف «' + label + '» نهائي؟\nمش هينفع يترجع تاني.',
+      onOk: function () {
+        var T = encodeURIComponent(TOKEN);
+        var q = kind === 'device' ? ('action=adminPurge&token=' + T + '&deviceCode=' + encodeURIComponent(key))
+          : kind === 'request' ? ('action=requestAction&token=' + T + '&requestNumber=' + encodeURIComponent(key) + '&do=purge')
+            : ('action=trialPurge&token=' + T + '&id=' + encodeURIComponent(key));
+        callApi(q, function (res) {
+          if (!res || !res.ok) { toast('مش قادر أحذف نهائي: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+          toast('اتحذف نهائي');
+          loadTrash();
+        }, function (err) { toast('مش قادر أحذف نهائي: ' + err); });
+      }
+    });
   }
   function renderTrash() {
     var th = document.querySelector('.tablewrap table thead');
-    if (th) { th.innerHTML = '<tr><th>الاسم</th><th>كود الجهاز</th><th>البرنامج</th><th>تاريخ الحذف</th><th>إجراءات</th></tr>'; th.setAttribute('data-kind', 'trash'); }
+    if (th) { th.innerHTML = '<tr><th>النوع</th><th>الاسم</th><th>الكود / الرقم</th><th>البرنامج</th><th>تاريخ الحذف</th><th>إجراءات</th></tr>'; th.setAttribute('data-kind', 'trash'); }
     var g = document.getElementById('gen'); if (g) g.style.display = 'none';
+    var tw0 = document.querySelector('.tablewrap'); if (tw0) tw0.style.display = '';
     var cards = document.getElementById('cards');
     var rows = document.getElementById('rows');
     var list = STATE.trash || [];
     var te = document.getElementById('tempty');
     if (!list.length) {
-      cards.innerHTML = '';
-      rows.innerHTML = '';
+      if (cards) cards.innerHTML = '';
+      if (rows) rows.innerHTML = '';
       if (te) { te.textContent = 'سلة المحذوفات فاضية'; te.style.display = 'block'; }
       return;
     }
     if (te) te.style.display = 'none';
-    var when = function (t) { return fmtDT(t); };
     var pn = function (k) { return k === 'mixora-clients' ? 'Mixora' : (k === 'super-sale-desktop' ? 'Super Sale' : '—'); };
-    var nmOf = function (x) { return x.name || (x.owner || '') || (x.known === false ? 'بدون بيانات' : '—'); };
-    cards.innerHTML = list.map(function (x) {
-      return '<div class="card"><div class="chd"><div class="cnm">' + esc(nmOf(x)) + '</div><span class="chip stop">محذوف</span></div>'
+    if (cards) cards.innerHTML = list.map(function (x) {
+      return '<div class="card"><div class="chd"><div class="cnm">' + esc(x.name || 'بدون اسم') + '</div><span class="chip stop">' + x.kl + '</span></div>'
         + '<div class="cgrid">'
-        + '<div class="cf wide"><b>كود الجهاز</b><span class="codeln">' + x.deviceCode + '</span></div>'
+        + '<div class="cf wide"><b>الكود / الرقم</b><span class="codeln">' + esc(x.code) + '</span></div>'
         + '<div class="cf"><b>البرنامج</b><span>' + pn(x.program) + '</span></div>'
-        + '<div class="cf"><b>تاريخ الحذف</b><span>' + when(x.deletedAt) + '</span></div>'
-        + '</div><div class="cacts">' + ia('استرجاع', BI.rotate, 'restoreDev(\'' + x.deviceCode + '\',this)', 'ok')
-        + ia('حذف نهائي', BI.trash, 'purgeDev(\'' + x.deviceCode + '\',this)', 'no') + '</div></div>';
+        + '<div class="cf"><b>تاريخ الحذف</b><span>' + fmtDT(x.at) + '</span></div>'
+        + '</div><div class="cacts">' + ia('استرجاع', BI.rotate, 'trashRestore(\'' + x.kind + '\',\'' + x.key + '\')', 'ok')
+        + ia('حذف نهائي', BI.trash, 'trashPurge(\'' + x.kind + '\',\'' + x.key + '\',\'' + (x.name || x.code) + '\')', 'no') + '</div></div>';
     }).join('');
-    rows.innerHTML = list.map(function (x) {
-      return '<tr><td data-l="الاسم">' + esc(nmOf(x)) + '</td>'
-        + '<td data-l="كود الجهاز"><span class="code">' + x.deviceCode + '</span></td>'
+    if (rows) rows.innerHTML = list.map(function (x) {
+      return '<tr><td data-l="النوع"><span class="chip ' + (x.kind === 'device' ? 'act' : 'pend') + '">' + x.kl + '</span></td>'
+        + '<td data-l="الاسم">' + esc(x.name || '—') + (x.note ? '<span class="csm" style="display:block;font-size:9px;color:#7fa9b9">' + esc(x.note) + '</span>' : '') + '</td>'
+        + '<td data-l="الكود / الرقم"><span class="code" dir="ltr">' + esc(x.code) + '</span></td>'
         + '<td data-l="البرنامج">' + pn(x.program) + '</td>'
-        + '<td data-l="تاريخ الحذف" class="muted">' + when(x.deletedAt) + '</td>'
-        + '<td class="acts"><div class="btns">' + ia('استرجاع', BI.rotate, 'restoreDev(\'' + x.deviceCode + '\',this)', 'ok')
-        + ia('حذف نهائي', BI.trash, 'purgeDev(\'' + x.deviceCode + '\',this)', 'no') + '</div></td></tr>';
+        + '<td data-l="تاريخ الحذف" class="muted">' + fmtDT(x.at) + '</td>'
+        + '<td class="acts"><div class="btns">' + ia('استرجاع', BI.rotate, 'trashRestore(\'' + x.kind + '\',\'' + x.key + '\')', 'ok')
+        + ia('حذف نهائي', BI.trash, 'trashPurge(\'' + x.kind + '\',\'' + x.key + '\',\'' + (x.name || x.code) + '\')', 'no') + '</div></td></tr>';
     }).join('');
   }
 
@@ -1718,9 +1833,19 @@
     var device = STATE.devices.filter(function (d) { return d.deviceCode === code && d.program === STATE.tab; })[0];
     if (!device) return;
     if (action === 'unblock') { genUnblock(code); return; }
-    if (action === 'delete') {
+    if (action === 'delete' && !CONFIRMED['dev:' + code]) {
       var nm = device.deviceName || device.company || device.deviceCode;
-      if (!confirm('حذف الجهاز «' + nm + '» من القايمة؟\nكود: ' + code + '\n\nالجهاز بيتشال من السجل والكود بيتحط في قايمة الإيقاف، فـ Mixora Clients بيقف على الجهاز. لو لسه متصل هيرجع يظهر «موقوف» أول ما يتصل.')) return;
+      uiConfirm({ title: 'حذف الجهاز', danger: true, ok: 'حذف',
+        text: 'الجهاز «' + nm + '» هيتشال من القايمة ويتحط في سلة المحذوفات، والكود هيتوقف على السيرفر.\nتقدر ترجّعه من السلة في أي وقت.',
+        onOk: function () { CONFIRMED['dev:' + code] = 1; act(code, action, el); delete CONFIRMED['dev:' + code]; } });
+      return;
+    }
+    if (action === 'stop' && !CONFIRMED['dev:' + code]) {
+      var nm2 = device.deviceName || device.company || device.deviceCode;
+      uiConfirm({ title: 'إيقاف الجهاز', danger: true, ok: 'إيقاف',
+        text: 'إيقاف الجهاز «' + nm2 + '»؟ البرنامج هيقف على الجهاز لحد ما تشغّله تاني.',
+        onOk: function () { CONFIRMED['dev:' + code] = 1; act(code, action, el); delete CONFIRMED['dev:' + code]; } });
+      return;
     }
     var before = device.status;
     var t0 = Date.now();
@@ -1750,7 +1875,7 @@
       render();
     }
     runner.withSuccessHandler(function (res) {
-      if (!res || !res.ok) { undo(); done(false); alert('مش قادر أنفذ: ' + (res && res.error)); return; }
+      if (!res || !res.ok) { undo(); done(false); toast('مش قادر أنفذ: ' + (res && res.error)); return; }
       if (res.revPushed === false) {
         STATE.revWarn = { code: code, program: STATE.tab, action: action, err: res.revErr || '', msg: revMsg(action) };
       } else {
@@ -1759,7 +1884,7 @@
       done(true);
       reconcile();
     }).withFailureHandler(function (err) {
-      undo(); done(false); alert('مش قادر أنفذ: ' + err);
+      undo(); done(false); toast('مش قادر أنفذ: ' + err);
     }).adminAction(TOKEN, STATE.tab, code, action);
   }
 
@@ -1865,13 +1990,21 @@
   }
 
   function reqAct(num, action, el) {
+    if (action === 'delete') {
+      uiConfirm({ title: 'حذف طلب', danger: true, ok: 'حذف', text: 'حذف الطلب ' + num + '؟\nهيروح سلة المحذوفات وينفع ترجّعه.',
+        onOk: function () { doAct(); } });
+      return;
+    }
+    doAct();
+    function doAct() {
     if (el) el.disabled = true;
     var runner = api();
     if (!runner) return;
     runner.withSuccessHandler(function (res) {
-      if (!res || !res.ok) { if (el) el.disabled = false; alert('مش قادر أنفذ: ' + (res && res.error)); return; }
+      if (!res || !res.ok) { if (el) el.disabled = false; toast('مش قادر أنفذ: ' + (res && res.error)); return; }
       loadRequests();
-    }).withFailureHandler(function (err) { if (el) el.disabled = false; alert('مش قادر أنفذ: ' + err); }).requestAction(TOKEN, num, action);
+    }).withFailureHandler(function (err) { if (el) el.disabled = false; toast('مش قادر أنفذ: ' + err); }).requestAction(TOKEN, num, action);
+    }
   }
 
   function softRefresh() {
