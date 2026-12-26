@@ -309,11 +309,11 @@
     .tablewrap table.req th:nth-child(9),.tablewrap table.req td:nth-child(9){width:96px;min-width:96px;padding-left:2px;padding-right:2px}
     .tablewrap table.req th:last-child,.tablewrap table.req td.acts{width:96px;min-width:96px;max-width:96px}
     /* === عمود الأزرار: قاعدة واحدة محسوبة === */
-    .tablewrap th:last-child,.tablewrap td.acts{width:140px;min-width:140px;max-width:140px;padding:8px 4px;text-align:center}
+    .tablewrap th:last-child,.tablewrap td.acts{width:120px;min-width:120px;max-width:120px;padding:8px 4px;text-align:center}
     .tablewrap td.acts .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
-    .tablewrap td.acts .ibtn{width:40px;height:40px;min-width:40px;border-radius:11px;background:#0d2733;border:1px solid #17394a}
+    .tablewrap td.acts .ibtn{width:32px;height:32px;min-width:32px;border-radius:9px;background:#0d2733;border:1px solid #17394a}
     .tablewrap td.acts .ibtn:hover{background:#12414f;border-color:#1f5568}
-    .tablewrap td.acts .ibtn svg{width:21px!important;height:21px!important}
+    .tablewrap td.acts .ibtn svg{width:18px!important;height:18px!important}
     .tablewrap td.acts .ibtn.no{background:#3a1420;border-color:#6b2135;color:#ff8fa3}
     .tablewrap td.acts .ibtn.no:hover{background:#4d1a29}
     .tablewrap td.acts .ibtn.ok{background:#0e3a31;border-color:#1a6353;color:#7ff0cf}
@@ -488,7 +488,7 @@
     .tablewrap table.req th:last-child,.tablewrap table.req td.acts{width:92px;min-width:92px;max-width:92px}
     .tablewrap table.req th:nth-child(9),.tablewrap table.req td:nth-child(9){width:96px;min-width:96px;padding-left:2px;padding-right:2px}
     .tablewrap td.acts{white-space:nowrap}
-    .brandlogo{height:32px;width:auto;max-width:200px;display:block;margin:0 0 4px;object-fit:contain}
+    .brandlogo{height:32px;width:auto;max-width:200px;display:block;margin:0;object-fit:contain}
     .gstack{display:flex;flex-direction:column;gap:12px;max-width:540px;align-items:stretch}
     .gstack .gfield{width:100%;box-sizing:border-box;flex:0 0 auto;height:44px;min-height:44px}
     .glabel{font-size:12px;color:#8fc3d4;font-weight:700;margin-bottom:-6px}
@@ -548,7 +548,7 @@
 
   <div class="shell" id="app" style="display:none">
    <aside class="side">
-     <div class="brand"><div><img id="brandLogo" alt="SMART" class="brandlogo" hidden><span id="brandText" style="display:block;font-size:13px;font-weight:700;color:#eaf7fb;letter-spacing:1.5px;margin-bottom:3px">SMART</span><b style="font-size:12px;font-weight:400;color:#9fc2cf">إدارة التفعيل</b></div></div>
+     <div class="brand"><div><b style="display:block;font-size:12px;font-weight:400;color:#9fc2cf;letter-spacing:.6px;margin:0 0 6px">إدارة التفعيل</b><img id="brandLogo" alt="SMART" class="brandlogo" hidden><span id="brandText" style="display:block;font-size:13px;font-weight:700;color:#eaf7fb;letter-spacing:1.5px">SMART</span></div></div>
      <nav class="nav" id="nav"></nav>
      <div class="sfoot"><span id="who">—</span><br>الصفحة بتفتح من الموبايل والكمبيوتر</div>
    </aside>
@@ -636,7 +636,7 @@
     else if (MQ_NARROW.addListener) MQ_NARROW.addListener(onLayoutChange);
   }
   var TOKEN = localStorage.getItem('mixora.adminToken') || '';
-  var STATE = { programs: [], devices: [], requests: [], tab: '', filter: 'all', lic: {}, view: 'dash', trash: [], trials: [], trialsErr: '', trialFilter: 'all', lastCode: '', lastNote: '', trErr: '', trConfirm: 0 };
+  var STATE = { programs: [], devices: [], requests: [], tab: '', filter: 'all', lic: {}, view: 'dash', trash: [], hiddenRaw: [], trials: [], trialsErr: '', trialFilter: 'all', lastCode: '', lastNote: '', trErr: '', trConfirm: 0 };
 
   function logout() {
     uiConfirm({ title: 'خروج', danger: true, ok: 'خروج',
@@ -1447,7 +1447,7 @@
                  ['trial-requests', 'طلبات التجربة', IC.req, (STATE.requests || []).filter(function (r) { return r.status !== 'تم'; }).length],
                  ['trials', 'العملاء التجريبيين', IC.trials, (STATE.trials || []).length],
                  ['gen', 'مولّد أكواد يدوي', IC.gen, ''],
-                 ['trash', 'سلة المحذوفات', IC.trash, (STATE.trash || []).length]];
+                 ['trash', 'سلة المحذوفات', IC.trash, ((STATE.trash || []).length || (STATE.hiddenRaw || []).length)]];
     document.getElementById('nav').innerHTML = items.map(function (it) {
       return '<a data-k="' + it[0] + '" class="' + (STATE.view === it[0] ? 'on' : '') + '" title="' + it[1] + '" aria-label="' + it[1] + '" onclick="' + (it[0] === 'version' ? 'openVersion()' : ('pick(\'' + it[0] + '\')')) + '">'
         + '<span class="ic">' + it[2] + '</span><span class="lbl">' + it[1] + '</span>'
@@ -1837,7 +1837,14 @@
     var tw0 = document.querySelector('.tablewrap'); if (tw0) tw0.style.display = '';
     var cards = document.getElementById('cards');
     var rows = document.getElementById('rows');
-    var list = STATE.trash || [];
+    var list = (STATE.trash || []).filter(function (x) { return x && x.kind; });
+    var _st = document.getElementById('stats');
+    if (_st) {
+      var _d = list.filter(function (x) { return x.kind === 'device'; }).length;
+      var _r = list.filter(function (x) { return x.kind === 'request'; }).length;
+      var _t = list.filter(function (x) { return x.kind === 'trial'; }).length;
+      _st.innerHTML = stat(list.length, 'في السلة') + stat(_d, 'أجهزة') + stat(_r, 'طلبات') + stat(_t, 'عملاء تجريبيين');
+    }
     var te = document.getElementById('tempty');
     if (!list.length) {
       if (cards) cards.innerHTML = '';
@@ -1848,18 +1855,18 @@
     if (te) te.style.display = 'none';
     var pn = function (k) { return k === 'mixora-clients' ? 'Mixora' : (k === 'super-sale-desktop' ? 'Super Sale' : '—'); };
     if (cards) cards.innerHTML = list.map(function (x) {
-      return '<div class="card"><div class="chd"><div class="cnm">' + esc(x.name || 'بدون اسم') + '</div><span class="chip stop">' + x.kl + '</span></div>'
+      return '<div class="card"><div class="chd"><div class="cnm">' + esc(x.name || 'بدون اسم') + '</div><span class="chip stop">' + esc(x.kl || '—') + '</span></div>'
         + '<div class="cgrid">'
-        + '<div class="cf wide"><b>الكود / الرقم</b><span class="codeln">' + esc(x.code) + '</span></div>'
+        + '<div class="cf wide"><b>الكود / الرقم</b><span class="codeln">' + esc(x.code || '—') + '</span></div>'
         + '<div class="cf"><b>البرنامج</b><span>' + pn(x.program) + '</span></div>'
         + '<div class="cf"><b>تاريخ الحذف</b><span>' + fmtDT(x.at) + '</span></div>'
         + '</div><div class="cacts">' + ia('استرجاع', BI.rotate, 'trashRestore(\'' + x.kind + '\',\'' + x.key + '\')', 'ok')
         + ia('حذف نهائي', BI.trash, 'trashPurge(\'' + x.kind + '\',\'' + x.key + '\',\'' + (x.name || x.code) + '\')', 'no') + '</div></div>';
     }).join('');
     if (rows) rows.innerHTML = list.map(function (x) {
-      return '<tr><td data-l="النوع"><span class="chip ' + (x.kind === 'device' ? 'act' : 'pend') + '">' + x.kl + '</span></td>'
+      return '<tr><td data-l="النوع"><span class="chip ' + (x.kind === 'device' ? 'act' : 'pend') + '">' + esc(x.kl || '—') + '</span></td>'
         + '<td data-l="الاسم">' + esc(x.name || '—') + (x.note ? '<span class="csm" style="display:block;font-size:9px;color:#7fa9b9">' + esc(x.note) + '</span>' : '') + '</td>'
-        + '<td data-l="الكود / الرقم"><span class="code" dir="ltr">' + esc(x.code) + '</span></td>'
+        + '<td data-l="الكود / الرقم"><span class="code" dir="ltr">' + esc(x.code || '—') + '</span></td>'
         + '<td data-l="البرنامج">' + pn(x.program) + '</td>'
         + '<td data-l="تاريخ الحذف" class="muted">' + fmtDT(x.at) + '</td>'
         + '<td class="acts"><div class="btns">' + ia('استرجاع', BI.rotate, 'trashRestore(\'' + x.kind + '\',\'' + x.key + '\')', 'ok')
@@ -1948,7 +1955,7 @@
       STATE.lic[k] = String(x.e || '');
       if (x.lic) STATE.licPayload[k] = String(x.lic);
     });
-    if (res.hidden) STATE.trash = res.hidden;
+    STATE.hiddenRaw = res.hidden || [];
     STATE.lastRefresh = Date.now();
   }
   function loadLicences() {
