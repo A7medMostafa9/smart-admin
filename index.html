@@ -47,6 +47,17 @@
     .tablewrap th,.tablewrap td{padding:8px 6px;font-size:12px}
     .gen{background:#0b2431;border:1px solid #17465a;border-radius:16px;padding:16px;margin-top:16px}
     .grow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+    /* === الملء التلقائي من المتصفح: يفضل بنفس شكل الحقول الغامقة === */
+    input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,
+    input:-webkit-autofill:active,textarea:-webkit-autofill,select:-webkit-autofill{
+      -webkit-text-fill-color:#e8f6fb !important;
+      -webkit-box-shadow:0 0 0 1000px #08202b inset !important;
+      box-shadow:0 0 0 1000px #08202b inset !important;
+      caret-color:#e8f6fb;
+      transition:background-color 9999s ease-in-out 0s;
+    }
+    input:autofill{ -webkit-text-fill-color:#e8f6fb !important; box-shadow:0 0 0 1000px #08202b inset !important; }
     .gfield{height:42px;border-radius:10px;border:1px solid #17465a;background:#08202b;color:#e8f6fb;padding:0 10px;font-family:inherit;font-size:13px;min-width:170px;flex:1 1 170px}
     .codebig{font-size:20px;letter-spacing:3px;font-weight:700;color:#37c2a8;background:#08202b;border:1px dashed #1f9d8b;border-radius:12px;padding:14px;text-align:center;word-break:break-all}
     .gitem{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid #123243;padding:7px 0;font-size:12px;min-width:0;flex-wrap:wrap}
@@ -313,8 +324,8 @@
     .tablewrap table.req th:nth-child(9),.tablewrap table.req td:nth-child(9){width:96px;min-width:96px;padding-left:2px;padding-right:2px}
     .tablewrap table.req th:last-child,.tablewrap table.req td.acts{width:96px;min-width:96px;max-width:96px}
     /* === عمود الأزرار: قاعدة واحدة محسوبة === */
-    .tablewrap th:last-child,.tablewrap td.acts{width:120px;min-width:120px;max-width:120px;padding:8px 4px;text-align:center}
-    .tablewrap td.acts .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+    .tablewrap th:last-child,.tablewrap td.acts{width:136px;min-width:136px;max-width:136px;padding:12px 10px;text-align:center}
+    .tablewrap td.acts .btns{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:center}
     .tablewrap td.acts .ibtn{width:32px;height:32px;min-width:32px;border-radius:9px;background:#0d2733;border:1px solid #17394a}
     .tablewrap td.acts .ibtn:hover{background:#12414f;border-color:#1f5568}
     .tablewrap td.acts .ibtn svg{width:18px!important;height:18px!important}
@@ -325,7 +336,7 @@
     .tablewrap td.acts .ibtn.warn{background:#3a2f10;border-color:#7a6320;color:#ffd166}
     .tablewrap td.acts .ibtn.warn:hover{background:#4a3c14;border-color:#9a7d28}
     .tablewrap table.dev th:last-child,.tablewrap table.dev td.acts{width:110px;min-width:110px;max-width:110px}
-    .tablewrap table.dev td.acts .btns{flex-wrap:nowrap;gap:4px;justify-content:center}
+    .tablewrap table.dev td.acts .btns{flex-wrap:nowrap;gap:18px;justify-content:center}
     @media (max-width:1199px){
       .tablewrap th:last-child,.tablewrap td.acts{width:auto;min-width:74px;max-width:none;padding:6px 4px}
       .tablewrap table.dev th:last-child,.tablewrap table.dev td.acts{width:auto;min-width:90px;max-width:none}
@@ -335,7 +346,7 @@
       #cards.req{display:block!important}
       .tablewrap th:last-child,.tablewrap td.acts{width:auto;min-width:60px;padding:5px 2px}
       .tablewrap table.dev th:last-child,.tablewrap table.dev td.acts{width:90px;min-width:90px;max-width:90px;padding:5px 2px}
-      .tablewrap table.dev td.acts .btns{flex-wrap:nowrap;gap:4px;justify-content:center}
+      .tablewrap table.dev td.acts .btns{flex-wrap:nowrap;gap:18px;justify-content:center}
       .tablewrap .ibtn{width:26px;height:26px;min-width:26px;border-radius:8px;padding:0}
       .tablewrap .ibtn svg{width:13px;height:13px}
     }
@@ -346,7 +357,7 @@
       html:not(.inapp) .tablewrap .csm{font-size:7.5px}
       html:not(.inapp) .tablewrap .chip{font-size:8px;padding:1px 5px}
       html:not(.inapp) .tablewrap table.dev th:last-child,html:not(.inapp) .tablewrap table.dev td.acts{width:66px;min-width:66px;max-width:66px;padding:3px 1px}
-      html:not(.inapp) .tablewrap table.dev td.acts .btns{flex-wrap:nowrap;gap:2px;justify-content:center}
+      html:not(.inapp) .tablewrap table.dev td.acts .btns{flex-wrap:nowrap;gap:18px;justify-content:center}
       html:not(.inapp) .tablewrap .ibtn{width:20px;height:20px;min-width:20px;border-radius:6px}
       html:not(.inapp) .tablewrap .ibtn svg{width:11px;height:11px}
       html:not(.inapp) .tablewrap td.devname{max-width:104px;overflow:hidden;text-overflow:ellipsis}
@@ -456,7 +467,7 @@
     .tablewrap table.trials{width:100%}
     .tablewrap table.trials th,.tablewrap table.trials td{padding:6px 4px;font-size:11px}
     .tablewrap table.trials th:last-child,.tablewrap table.trials td.acts{width:auto;min-width:172px}
-    .tablewrap table.trials td.acts .btns{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:center}
+    .tablewrap table.trials td.acts .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
     .tablewrap table.trials td.acts .btns button{padding:5px 7px;font-size:10.5px;white-space:nowrap}
     .tablewrap table.trials td.acts .btns input{height:26px;min-width:44px;width:44px;padding:0 2px;text-align:center;font-size:11px}
     .tablewrap table.trials .code{font-size:10px}
@@ -490,7 +501,7 @@
     .ibtn.ok,.ibtn.no,.ibtn.teal,.ibtn.wa{background:transparent;border:0}
     .ibtn:disabled{opacity:.35}
     .tablewrap th:last-child,.tablewrap td.acts{width:92px;min-width:92px;max-width:92px;padding:6px 2px}
-    .tablewrap td.acts .btns,.tablewrap table.dev td.acts .btns{display:flex;flex-wrap:wrap;gap:0;justify-content:center;align-items:center}
+    .tablewrap td.acts .btns,.tablewrap table.dev td.acts .btns{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:center}
     .tablewrap table.req th:last-child,.tablewrap table.req td.acts{width:92px;min-width:92px;max-width:92px}
     .tablewrap table.req th:nth-child(9),.tablewrap table.req td:nth-child(9){width:96px;min-width:96px;padding-left:2px;padding-right:2px}
     .tablewrap td.acts{white-space:nowrap}
@@ -1049,7 +1060,7 @@
     if (fromLic && fromLic !== '0') return fmtDay(fromLic);
     var ex = expOf(d);
     if (ex && ex !== '0') return fmtDay(ex);
-    if (STATE.licFailed) return '— (مش قادر أقرأ)';
+    if (STATE.licFailed) return '—';
     if (!STATE.licLoaded) return '…';
     return 'مدى الحياة';
   }
@@ -1208,7 +1219,7 @@
     var phone = (document.getElementById('trPhone') || {}).value || '';
     var dev = cleanDev((document.getElementById('trDev') || {}).value || '');
     var prog = (document.getElementById('trProg') || {}).value || 'super-sale-desktop';
-    if (!dev) { toast('اكتب كود الجهاز'); return; }
+    if (!String(name).trim()) { toast('اكتب اسم العميل'); return; }
     if (el) el.disabled = true;
     callApi('action=trialSave&token=' + encodeURIComponent(TOKEN) + '&program=' + encodeURIComponent(prog)
       + '&deviceCode=' + encodeURIComponent(dev) + '&name=' + encodeURIComponent(name) + '&phone=' + encodeURIComponent(phone),
@@ -1371,9 +1382,9 @@
       var progOpts = (STATE.programs || []).map(function (p) { return '<option value="' + p.key + '">' + esc(p.name) + '</option>'; }).join('');
       top.innerHTML = '<div class="sumcard"><div class="sumhd">إضافة عميل تجريبي</div>'
         + '<div class="grow" style="margin-bottom:8px">'
-        + '<input class="gfield" id="trName" placeholder="اسم العميل">'
-        + '<input class="gfield" id="trPhone" placeholder="التليفون" dir="ltr">'
-        + '<input class="gfield" id="trDev" placeholder="كود الجهاز" dir="ltr">'
+        + '<input class="gfield" id="trName" placeholder="اسم العميل *" autocomplete="name" required>'
+        + '<input class="gfield" id="trPhone" placeholder="التليفون (اختياري)" dir="ltr" inputmode="tel" autocomplete="tel">'
+        + '<input class="gfield" id="trDev" placeholder="كود الجهاز (اختياري)" dir="ltr" autocomplete="off" spellcheck="false">'
         + '<select class="gfield" id="trProg">' + progOpts + '</select>'
         + '</div><div class="grow"><button class="btn-primary" onclick="trialAdd(this)">إضافة</button></div></div>'
         + (STATE.trErr ? ('<div class="sumcard" style="border-color:#ff7a66"><div class="sumhd" style="color:#ffb3a6">' + esc(STATE.trErr) + '</div></div>') : '');
@@ -1625,6 +1636,13 @@
     var w = document.getElementById('warn');
     if (!w) return;
     var v = STATE.revWarn;
+    if (!v && STATE.licFailed) {
+      w.style.display = 'block';
+      w.innerHTML = '<div style="background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.5);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:12.5px;line-height:1.7;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">'
+        + '<span style="color:#ffd166">مش قادر أقرأ بيانات الترخيص — تواريخ الانتهاء مش ظاهرة دلوقتي.</span>'
+        + '<button onclick="retryLic()" style="padding:7px 14px;font-size:12px">حدّث</button></div>';
+      return;
+    }
     if (!v) { w.style.display = 'none'; w.innerHTML = ''; return; }
     w.style.display = 'block';
     var retry = (v.action === 'stop' || v.action === 'approve' || v.action === 'resume')
@@ -1634,6 +1652,12 @@
       + (v.err ? '<br><span style="color:#ffb3a6;font-size:11.5px">' + esc(v.err) + '</span>' : '')
       + '<br>' + retry
       + '<button onclick="STATE.revWarn=null;render()" style="margin-top:8px">إخفاء</button></div>';
+  }
+  function retryLic() {
+    STATE.licFailed = false;
+    var w = document.getElementById('warn'); if (w) { w.style.display = 'none'; w.innerHTML = ''; }
+    loadLicences();
+    toast('بنحدّث بيانات الترخيص…');
   }
   function retryRev() {
     var v = STATE.revWarn;
@@ -1954,6 +1978,7 @@
 
   function applyLicences(res) {
     STATE.licFailed = false;
+    STATE.licTries = 0;
     STATE.licLoaded = true;
     STATE.licPayload = {};
     STATE.rev = parseRevoke(res.p);
@@ -1970,7 +1995,12 @@
       if (!res || !res.ok || !res.devices) { STATE.licFailed = true; render(); return; }
       applyLicences(res);
       render();
-    }, function () { STATE.licFailed = true; render(); });
+    }, function () {
+      STATE.licFailed = true; render();
+      // محاولة تانية لوحدها بعد 4 ثواني — غالبًا كانت لحظة إعادة نشر على السيرفر
+      STATE.licTries = (STATE.licTries || 0) + 1;
+      if (STATE.licTries <= 2) setTimeout(function () { if (STATE.licFailed) loadLicences(); }, 4000);
+    });
   }
   // مصالحة خفيفة بعد أي إجراء: نداء واحد بس (a=list) بيحدّث الرخص والإيقاف وسلة المحذوفات.
   var _reconT = 0;
