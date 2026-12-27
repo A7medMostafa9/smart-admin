@@ -1284,8 +1284,8 @@
   function mlist() { return document.getElementById('mlist'); }
   function pairM(k, v, ltr) { return '<span class="pair"><span class="k">' + k + '</span><span class="v"' + (ltr ? ' dir="ltr"' : '') + '>' + v + '</span></span>'; }
   function devCardM(d) {
-    var cls = d.status === 'active' ? 'act' : d.status === 'pending' ? 'pend' : (d.status === 'locked' ? 'lock' : 'stop');
-    var label = d.status === 'active' ? 'مفعّل' : d.status === 'pending' ? 'معلّق' : 'موقوف';
+    var _stm = devState(d);
+    var cls = _stm.cls, label = _stm.label;
     var inapp = document.documentElement.className.indexOf('inapp') > -1;
     var acts = devActs(d, inapp);
     var pr = [];
@@ -1356,8 +1356,8 @@
           + '<div class="cf wide"><b>التاريخ</b><span>' + fmtDT(d.createdAt) + '</span></div>'
           + '</div><div class="cacts">' + acts2 + '</div></div>';
       }
-      var cls = d.status === 'active' ? 'act' : d.status === 'pending' ? 'pend' : d.status === 'locked' ? 'lock' : 'stop';
-      var label = d.status === 'active' ? 'مفعّل' : d.status === 'pending' ? 'معلّق' : d.status === 'locked' ? 'موقوف' : 'موقوف';
+      var _stc = devState(d);
+      var cls = _stc.cls, label = _stc.label;
       var acts = devActs(d, false);
       var ex = expOf(d);
       var title = d.deviceName || d.company || d.deviceCode;
@@ -1722,9 +1722,20 @@
       if (el) el.outerHTML = devRow(d);
     } catch (e) {}
   }
+  // الليبل بيقرأ من blocked (قايمة الإيقاف الفعلية) مش من عمود الحالة، عشان جهاز مايظهرش «موقوف» وهو مش موقوف
+  function devState(d) {
+    var st = String(d.status || '');
+    var blocked = (d.blocked === true) || (d.blocked === undefined && st === 'stopped' && isRevoked(d));
+    if (blocked) return { cls: 'stop', label: 'موقوف', blocked: true };
+    if (st === 'awaiting') return { cls: 'pend', label: 'مستني كود الجهاز', blocked: false };
+    if (st === 'pending') return { cls: 'pend', label: 'معلّق', blocked: false };
+    if (st === 'stopped') return { cls: 'pend', label: 'موقوف (لسه متطبّقش)', blocked: false, title: 'الصف متسجل موقوف بس الكود لسه مش في قايمة الإيقاف — دوس إيقاف تاني عشان يتوقف بجد' };
+    if (st === 'locked') return { cls: 'lock', label: 'مقفول (من غير اتصال)', blocked: false, title: 'الجهاز بقاله فترة من غير اتصال — ده مش إيقاف، البرنامج ممكن يكون شغال' };
+    return { cls: 'act', label: 'مفعّل', blocked: false };
+  }
   function devRow(d) {
-    var cls = d.status === 'active' ? 'act' : (d.status === 'pending' || d.status === 'awaiting') ? 'pend' : d.status === 'locked' ? 'lock' : 'stop';
-    var label = d.status === 'active' ? 'مفعّل' : d.status === 'awaiting' ? 'مستني كود الجهاز' : d.status === 'pending' ? 'معلّق' : 'موقوف';
+    var _st = devState(d);
+    var cls = _st.cls, label = _st.label;
     var codeCell = (d.status === 'awaiting')
       ? '<input class="gfield gdev" id="dcode-' + d.deviceCode + '" placeholder="كود الجهاز" dir="ltr" aria-label="كود الجهاز"><span class="csm">' + d.deviceCode + '</span>'
       : '<span class="code">' + d.deviceCode + '</span>' + copyBtn(d.deviceCode, 'نسخ كود الجهاز', true);
@@ -1748,7 +1759,7 @@
       + '<td data-l="التليفون" dir="ltr" class="' + (d.phone ? '' : 'dash') + '">' + (d.phone || '—') + '</td>'
       + '<td data-l="الجهاز" class="devname">' + esc(d.deviceName || '—') + '<span class="csm">' + d.deviceCode + '</span></td>'
       + '<td data-l="كود الجهاز">' + codeCell + '</td>'
-      + '<td data-l="الحالة"><span class="chip ' + cls + '">' + label + '</span>' + (isRevoked(d) ? ' <span class="chip lock">موقوف من السيرفر</span>' : '') + '</td>'
+      + '<td data-l="الحالة"><span class="chip ' + cls + '"' + (_st.title ? ' title="' + _st.title + '"' : '') + '>' + label + '</span></td>'
       + '<td data-l="آخر اتصال" class="muted">' + fmtDT2(d.lastSeen) + '</td>'
       + '<td class="acts"><div class="btns">' + actions + '</div></td></tr>';
   }
@@ -1914,7 +1925,7 @@
     if (STATE.filter !== 'all') mine = mine.filter(function (d) { return fkeyDev(d) === STATE.filter; });
     var pending = tabDevs.filter(function (d) { return d.status === 'pending'; }).length;
     var active = tabDevs.filter(function (d) { return d.status === 'active'; }).length;
-    var stopped = tabDevs.filter(function (d) { return d.status === 'stopped' || d.status === 'locked'; }).length;
+    var stopped = tabDevs.filter(function (d) { return devState(d).blocked; }).length;
     var trActive = (STATE.trials || []).filter(function (t) { return (t.status || 'trial') === 'trial'; }).length;
     document.getElementById('stats').innerHTML =
       stat(active, 'مفعّل') + stat(stopped, 'موقوف') + stat(trActive, 'تجارب شغالة') + stat(tabDevs.length, 'إجمالي الأجهزة');
