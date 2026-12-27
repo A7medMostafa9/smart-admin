@@ -562,6 +562,11 @@
     button,.ibtn,a,select,label,.chip,.tab,.flt,.stat,[onclick],.gdev{cursor:pointer}
     input:not([type=checkbox]):not([type=radio]),textarea{cursor:text}
     .gdev{flex:0 0 128px;width:128px;min-width:128px;height:28px;padding:0 6px;font-size:11px}
+    /* حقل «كود الجهاز» بقى في عموده الطبيعي: عرض مرن بدون قص، والقد على ١٩٠px */
+    .tablewrap td.acts .btns{align-items:center}
+    .gdev{flex:1 1 auto;width:100%;min-width:0;max-width:190px;box-sizing:border-box;height:32px;padding:0 8px;font-size:11px;text-align:center}
+    .gdev::placeholder{font-size:10px}
+    .cacts .gdev{max-width:none}
     /* مؤشرات الماوس: كل حاجة بتتدوس = إيد، الحقول = كتابة، المعطّل = ممنوع */
     button,a,.tab,.fch,.nav a,label,select,summary,[onclick],[role="button"],
     input[type="checkbox"],input[type="radio"]{cursor:pointer}
@@ -1482,8 +1487,10 @@
       function (err) { toast('مش قادر أسجّل الإرسال: ' + err); });
   }
   function trialSetDev(id, el) {
-    var inp = document.getElementById('dev-' + id);
-    var code = cleanDev((inp && inp.value) || '');
+    // الحقل موجود في الجدول وفي الكارت (واحد منهم مخفي) — ناخد أول واحد فيه قيمة
+    var ins = document.querySelectorAll('[id="dev-' + id + '"]');
+    var code = '';
+    for (var i = 0; i < ins.length; i++) { var v = cleanDev(ins[i].value || ''); if (v) { code = v; break; } }
     if (!code) { toast('اكتب كود الجهاز'); return; }
     if (el) el.disabled = true;
     callApi('action=trialSave&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id) + '&deviceCode=' + encodeURIComponent(code),
@@ -1653,8 +1660,8 @@
       // خطوة واحدة: أيقونة السلة بتفتح نافذة التأكيد على طول (زي «أجهزتي»)
       var delIcons = ia('حذف', BI.trash, 'trialDel(\'' + t.id + '\',this)', 'no');
       if (st === 'awaiting') {
-        return '<input class="gfield gdev" id="dev-' + t.id + '" placeholder="كود الجهاز" dir="ltr" aria-label="كود الجهاز">'
-          + ia('حفظ كود الجهاز', BI.check, 'trialSetDev(\'' + t.id + '\',this)', 'ok')
+        // الحقل نفسه بقى في عمود «كود الجهاز» — هنا زرار الحفظ والحذف بس
+        return ia('حفظ كود الجهاز', BI.check, 'trialSetDev(\'' + t.id + '\',this)', 'ok')
           + delIcons;
       }
       return ia('تم — العميل اشترى (ينقل لأجهزتي)', BI.check, 'trialDone(\'' + t.id + '\',this)', 'ok')
@@ -1675,7 +1682,10 @@
         + (_fromReq ? '<span class="chip pend" style="margin-inline-start:6px;font-size:9px">جاي من طلب تسويقي</span>' : '') + '</td>'
         + '<td data-l="التليفون" dir="ltr">' + esc(t.phone || '—') + '</td>'
         + '<td data-l="البرنامج">' + progName(t.program) + '</td>'
-        + '<td data-l="كود الجهاز">' + (t.deviceCode ? ('<span class="code">' + t.deviceCode + '</span>' + copyBtn(t.deviceCode, 'نسخ كود الجهاز', true)) : '<span class="muted">مستني الكود</span>') + '</td>'
+        + '<td data-l="كود الجهاز">' + (t.deviceCode ? ('<span class="code">' + t.deviceCode + '</span>' + copyBtn(t.deviceCode, 'نسخ كود الجهاز', true))
+          : (st === 'awaiting'
+            ? '<input class="gfield gdev" id="dev-' + t.id + '" placeholder="كود الجهاز" dir="ltr" aria-label="كود الجهاز">'
+            : '<span class="muted">مستني الكود</span>')) + '</td>'
         + '<td data-l="التسليم" class="muted">' + trDate(t.deliveredAt) + '</td>'
         + '<td data-l="الحالة"><span class="chip ' + cls + '">' + (TR_LABEL[st] || st) + '</span></td>'
         + '<td data-l="التجارب">' + trialCell(t) + '</td>'
@@ -1694,7 +1704,9 @@
         + '<div class="cgrid">'
         + '<div class="cf"><b>التليفون</b><span dir="ltr">' + esc(t.phone || '—') + '</span></div>'
         + '<div class="cf"><b>البرنامج</b><span>' + progName(t.program) + '</span></div>'
-        + '<div class="cf wide"><b>كود الجهاز</b><span class="codeln">' + (t.deviceCode || 'مستني الكود') + '</span></div>'
+        + '<div class="cf wide"><b>كود الجهاز</b>' + (t.deviceCode
+            ? '<span class="codeln">' + t.deviceCode + '</span>'
+            : (st === 'awaiting' ? '<input class="gfield gdev" id="dev-' + t.id + '" placeholder="كود الجهاز" dir="ltr" aria-label="كود الجهاز">' : '<span class="codeln">مستني الكود</span>')) + '</div>'
         + '<div class="cf"><b>التسليم</b><span>' + trDate(t.deliveredAt) + '</span></div>'
         + '<div class="cf"><b>التجارب</b><span>' + (Number(t.trialCount || 1) > 1 ? ('تجربة رقم ' + t.trialCount) : 'أول تجربة') + '</span></div>'
         + '<div class="cf"><b>التمديد</b><span>' + (t.extCount ? (t.extCount + ' فاتورة') : '—') + '</span></div>'
