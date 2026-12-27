@@ -570,7 +570,45 @@
     select,select.gfield{cursor:pointer}
     button:disabled,button[disabled],input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"]{cursor:not-allowed}
     input[readonly],textarea[readonly]{cursor:default}
-</style>
+
+    /* ===== قسم «طلبات في انتظارك» + زرار «انسخ» (تعديلات معتمدة) ===== */
+    .pendbox{background:#0b2431;border:1px solid rgba(42,216,216,.28);border-radius:14px;margin:0 0 12px;overflow:hidden}
+    .pendbox .ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:rgba(42,216,216,.07);flex-wrap:wrap}
+    .pendbox .ph b{font-size:13.5px;color:#e8f6fb}
+    .pendbox .ph span{font-size:11px;color:#9fc2cf}
+    .prow{display:flex;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid #123243;font-size:12.5px;flex-wrap:wrap}
+    .prow .pk{font-size:10.5px;padding:2px 8px;border-radius:20px;background:rgba(42,216,216,.14);color:#8ff0f2;border:1px solid rgba(42,216,216,.3);white-space:nowrap}
+    .prow .pk.tr{background:rgba(240,165,58,.16);color:#f5bd6b;border-color:rgba(240,165,58,.35)}
+    .prow .pw{font-weight:700;color:#e8f6fb}
+    .prow .ps{font-size:11px;color:#9dbdcd}
+    .prow .pgrow{flex:1 1 12px}
+    .prow .pgo{background:#37c2a8;color:#04222a;font-weight:800;font-size:12px;border:0;border-radius:9px;padding:7px 16px;cursor:pointer;font-family:inherit}
+    .prow .pgo.tr{background:#f0a53a}
+    .prow .pgo:disabled{opacity:.55;cursor:default}
+    .pendbox .pe{padding:10px 14px;border-top:1px solid #123243;font-size:12px;color:#7fa9b9}
+    .cbtn{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;line-height:1;color:#8ff0f2;background:rgba(42,216,216,.10);border:1px solid rgba(42,216,216,.32);border-radius:7px;padding:3px 6px;cursor:pointer;font-family:inherit;margin-inline-start:4px;vertical-align:middle}
+    .cbtn svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2}
+    .cbtn:hover{background:rgba(42,216,216,.2)}
+    .cbtn.done{color:#7bf0b0;border-color:rgba(62,203,128,.45);background:rgba(62,203,128,.14)}
+    .cbtn.big{font-size:11.5px;padding:7px 12px;gap:6px}
+    .cbtn.big svg{width:13px;height:13px}
+    .gcopy{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .cbtn.icon{padding:3px 5px;margin-inline-start:3px}
+    .cbtn.icon svg{width:11px;height:11px}
+    .tablewrap td .code{white-space:nowrap}
+    .pcnt{display:flex;gap:8px;padding:9px 14px;border-top:1px solid #123243}
+    .pcnt > div{flex:1 1 0;background:#0a2029;border:1px solid #17465a;border-radius:10px;padding:7px 4px;text-align:center;min-width:0}
+    .pcnt b{display:block;font-size:16px;line-height:1.2}
+    .pcnt span{font-size:9.5px;color:#9dbdcd;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pcnt .ok b{color:#3ecb80}.pcnt .stop b{color:#ff7a66}.pcnt .tr b{color:#f0a53a}
+    html.inapp .pcnt{padding:8px 11px;gap:6px}
+    html.inapp .pendbox{margin:0 0 10px}
+    html.inapp .pendbox .ph{padding:8px 11px}
+    html.inapp .prow{padding:8px 11px;gap:6px;font-size:11.5px}
+    html.inapp .prow .pgo{padding:6px 13px;font-size:11px}
+    html.inapp .prow .ps{font-size:10px}
+    html.inapp .cbtn{font-size:9px;padding:2px 5px}
+  </style>
 </head>
 <body>
 
@@ -614,10 +652,11 @@
       </div>
     </div>
     <div id="warn" style="display:none"></div>
+    <div id="pend" class="pendbox" style="display:none"></div>
+    <div class="stats" id="stats"></div>
     <div class="progsw" id="progsw"></div>
     <div class="filters" id="filters"></div>
     <div style="margin:0 0 10px"><input id="flt" placeholder="ابحث بالاسم أو المنشأة أو التليفون أو كود الجهاز" oninput="render()" style="width:100%;height:40px"></div>
-    <div class="stats" id="stats"></div>
     <div class="tablewrap">
     <table>
       <thead><tr><th>المنشأة</th><th>صاحب المكان</th><th>التليفون</th><th>الجهاز</th><th>كود الجهاز</th><th>الحالة</th><th>آخر اتصال</th><th>إجراءات</th></tr></thead>
@@ -646,8 +685,8 @@
           </div>
           <p class="muted" id="ghint" style="font-size:12px;margin:10px 0 0"></p>
           <div id="gout" style="display:none;margin-top:12px">
-            <div class="codebig" id="gcode" dir="ltr"></div>
-            <div class="gout-row"><button class="btn" onclick="copyCode()">نسخ الكود</button><span class="muted" id="gmeta" style="font-size:12px"></span></div>
+            <div class="gcopy"><div class="codebig" id="gcode" dir="ltr" style="flex:1 1 180px"></div><button class="cbtn big" onclick="copyCode()" title="نسخ كود التفعيل" aria-label="نسخ كود التفعيل"><svg viewBox="0 0 24 24"><rect x="9" y="5.5" width="10.5" height="13" rx="2.2"/><path d="M6 8.5A2.5 2.5 0 0 0 4 11v7.5A2.5 2.5 0 0 0 6.5 21H14"/></svg>انسخ</button></div>
+            <div class="gout-row"><span class="muted" id="gmeta" style="font-size:12px"></span></div>
           </div>
           <div class="gnote">كود التفعيل بيتولد من كود الجهاز نفسه — بدون إنترنت وبدون ما الجهاز يتصل بالسيرفر.</div>
         </div>
@@ -668,8 +707,8 @@
           </div>
           <p class="muted" id="ihint" style="font-size:12px;margin:10px 0 0"></p>
           <div id="iout" style="display:none;margin-top:12px">
-            <div class="codebig" id="icode" dir="ltr" style="color:#f5bd6b;border-color:#8a6a33"></div>
-            <div class="gout-row"><button class="btn" onclick="copyInv()">نسخ الكود</button><span class="muted" id="imeta" style="font-size:12px"></span></div>
+            <div class="gcopy"><div class="codebig" id="icode" dir="ltr" style="flex:1 1 180px;color:#f5bd6b;border-color:#8a6a33"></div><button class="cbtn big" onclick="copyInv()" title="نسخ كود الفواتير" aria-label="نسخ كود الفواتير"><svg viewBox="0 0 24 24"><rect x="9" y="5.5" width="10.5" height="13" rx="2.2"/><path d="M6 8.5A2.5 2.5 0 0 0 4 11v7.5A2.5 2.5 0 0 0 6.5 21H14"/></svg>انسخ</button></div>
+            <div class="gout-row"><span class="muted" id="imeta" style="font-size:12px"></span></div>
           </div>
           <div class="gfoot" id="ifoot">
             <div class="r"><span>آخر تمديد</span><b id="ilast">—</b></div>
@@ -972,7 +1011,7 @@
   }
   function copyCode() {
     var t = document.getElementById('gcode').textContent;
-    if (t && t.indexOf('-') > 0) { navigator.clipboard.writeText(t); toast('اتنسخ'); }
+    if (t && t.indexOf('-') > 0) copyDev(t);
   }
 
   // ===== مولّد أكواد الفواتير (الشاشة المقسومة) =====
@@ -1016,7 +1055,7 @@
   }
   function copyInv() {
     var t = document.getElementById('icode').textContent;
-    if (t && t.indexOf('-') > 0) { navigator.clipboard.writeText(t); toast('اتنسخ'); }
+    if (t && t.indexOf('-') > 0) copyDev(t);
   }
 
   // ===== سجل توليد الأكواد =====
@@ -1259,7 +1298,7 @@
       + '<div class="l1"><div class="nm">' + esc(d.deviceName || d.company || d.deviceCode) + '</div><span class="chip ' + cls + '">' + label + '</span>'
       + (inapp ? '' : actsHtml) + '</div>'
       + '<div class="idl">' + (isRevoked(d) ? '<span class="chip lock">موقوف من السيرفر</span>' : '') + ident + '</div>'
-      + '<div class="l3"><span class="k">كود الجهاز</span><span class="code">' + d.deviceCode + '</span></div>'
+      + '<div class="l3"><span class="k">كود الجهاز</span><span class="code">' + d.deviceCode + '</span>' + copyBtn(d.deviceCode, 'نسخ كود الجهاز') + '</div>'
       + '<div class="g2"><div class="cell"><b>آخر اتصال</b><span class="num">' + fmtDT2(d.lastSeen) + '</span></div>'
       + '</div>'
       + (inapp ? actsHtml : '')
@@ -1327,7 +1366,7 @@
         + '<div class="cf"><b>صاحب المكان</b><span>' + esc(d.contact || d.company || '—') + '</span></div>'
         + '<div class="cf"><b>التليفون</b><span dir="ltr" style="text-align:right">' + (d.phone || '—') + '</span></div>'
         + '<div class="cf"><b>آخر اتصال</b><span>' + fmtDate(d.lastSeen) + '</span></div>'
-        + '<div class="cf wide"><b>كود الجهاز</b><span class="codeln">' + d.deviceCode + '</span></div>'
+        + '<div class="cf wide"><b>كود الجهاز</b><span class="codeln">' + d.deviceCode + '</span>' + copyBtn(d.deviceCode, 'نسخ كود الجهاز') + '</div>'
         + '</div><div class="cacts">' + acts + '</div></div>';
     }).join('');
   }
@@ -1614,12 +1653,12 @@
         + (_fromReq ? '<span class="chip pend" style="margin-inline-start:6px;font-size:9px">جاي من طلب تسويقي</span>' : '') + '</td>'
         + '<td data-l="التليفون" dir="ltr">' + esc(t.phone || '—') + '</td>'
         + '<td data-l="البرنامج">' + progName(t.program) + '</td>'
-        + '<td data-l="كود الجهاز">' + (t.deviceCode ? ('<span class="code">' + t.deviceCode + '</span>') : '<span class="muted">مستني الكود</span>') + '</td>'
+        + '<td data-l="كود الجهاز">' + (t.deviceCode ? ('<span class="code">' + t.deviceCode + '</span>' + copyBtn(t.deviceCode, 'نسخ كود الجهاز', true)) : '<span class="muted">مستني الكود</span>') + '</td>'
         + '<td data-l="التسليم" class="muted">' + trDate(t.deliveredAt) + '</td>'
         + '<td data-l="الحالة"><span class="chip ' + cls + '">' + (TR_LABEL[st] || st) + '</span></td>'
         + '<td data-l="التجارب">' + trialCell(t) + '</td>'
         + '<td data-l="التمديد">' + (t.extCount ? (t.extCount + ' فاتورة · ' + (t.extTimes || 0) + ' مرة') : '—') + '</td>'
-        + '<td data-l="الكود"><span class="code" dir="ltr">' + (t.code || '—') + '</span>'
+        + '<td data-l="الكود"><span class="code" dir="ltr">' + (t.code || '—') + '</span>' + (t.code ? copyBtn(t.code, 'نسخ كود التفعيل', true) : '')
         + (t.sentAt ? ('<span class="csm" style="display:block;font-size:9px;color:#7fa9b9">اتبعت ' + fmtDT(t.sentAt) + '</span>') : '') + '</td>'
         + '<td class="acts"><div class="btns">' + actions(t) + '</div></td></tr>';
     }).join('');
@@ -1688,7 +1727,7 @@
     var label = d.status === 'active' ? 'مفعّل' : d.status === 'awaiting' ? 'مستني كود الجهاز' : d.status === 'pending' ? 'معلّق' : 'موقوف';
     var codeCell = (d.status === 'awaiting')
       ? '<input class="gfield gdev" id="dcode-' + d.deviceCode + '" placeholder="كود الجهاز" dir="ltr" aria-label="كود الجهاز"><span class="csm">' + d.deviceCode + '</span>'
-      : '<span class="code">' + d.deviceCode + '</span>';
+      : '<span class="code">' + d.deviceCode + '</span>' + copyBtn(d.deviceCode, 'نسخ كود الجهاز', true);
     var extra = '';
     if (STATE.busy && STATE.busy[d.deviceCode]) {
       var LBL = { stop: 'بيوقف…', resume: 'بيشغّل…', approve: 'بيوافق…', delete: 'بيحذف…', unblock: 'بيجهّز…' };
@@ -1745,9 +1784,94 @@
     var fi = document.getElementById('filters'); if (fi) fi.style.display = on ? 'none' : '';
     var tw = document.querySelector('.tablewrap'); if (tw && on) tw.style.display = 'none';
   }
+
+  // ===== «طلبات في انتظارك» + نسخ الكود (تعديلات معتمدة) =====
+  function copyBtn(v, label, compact) {
+    var val = String(v == null ? '' : v).replace(/'/g, '');
+    if (!val) return '';
+    var lb = label || 'نسخ';
+    return '<button class="cbtn' + (compact ? ' icon' : '') + '" title="' + lb + '" aria-label="' + lb + '" onclick="copyDev(\'' + val + '\',this)">' + BI.copy + (compact ? '' : 'انسخ') + '</button>';
+  }
+  function copyDev(v, el) {
+    var val = String(v == null ? '' : v);
+    if (!val) return;
+    var settled = false;
+    var ok = function () {
+      if (settled) return; settled = true;
+      toast('اتنسخ');
+      if (el && el.classList) { el.classList.add('done'); setTimeout(function () { try { el.classList.remove('done'); } catch (e) {} }, 1200); }
+    };
+    var fallback = function () {
+      if (settled) return; settled = true;
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = val; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, val.length);
+        var done = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (done) ok(); else toast('مش قادر أنسخ — انسخ الكود بإيدك');
+      } catch (e) { toast('مش قادر أنسخ — انسخ الكود بإيدك'); }
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        var pr = navigator.clipboard.writeText(val);
+        if (pr && pr.then) { pr.then(ok, fallback); setTimeout(function () { if (!settled) fallback(); }, 700); return; }
+        ok(); return;
+      }
+    } catch (e) {}
+    fallback();
+  }
+  function pendList() {
+    var devs = (STATE.devices || []).filter(function (d) { return d.status === 'pending'; });
+    var trs = (STATE.trials || []).filter(function (t) { return (t.status || 'trial') === 'trial' && t.deviceCode; });
+    return { devs: devs, trs: trs };
+  }
+  function progFull(k) { return k === 'mixora-clients' ? 'Mixora Clients — موبايل' : 'Super Sale — ديسكتوب'; }
+  function renderPending() {
+    var box = document.getElementById('pend'); if (!box) return;
+    if (STATE.view !== 'devices') { box.style.display = 'none'; return; }
+    var p = pendList(), n = p.devs.length + p.trs.length;
+    var h = '<div class="ph"><b>طلبات في انتظارك</b><span>'
+      + (n ? (n + ' جديد — دوس «فعّل» عشان تدخل على طول') : 'مفيش طلبات جديدة دلوقتي') + '</span></div>';
+    if (!n) {
+      h += '<div class="pe">أي جهاز جديد يستنى موافقة، أو تجربة جاهزة للتفعيل، هتظهر هنا.</div>';
+    } else {
+      p.devs.forEach(function (d) {
+        h += '<div class="prow"><span class="pk">جهاز</span>'
+          + '<span class="pw">' + esc(d.company || d.deviceName || 'جهاز جديد') + '</span>'
+          + (d.contact ? '<span class="ps">' + esc(d.contact) + '</span>' : '')
+          + (d.phone ? '<span class="ps" dir="ltr">' + d.phone + '</span>' : '')
+          + '<span class="code">' + d.deviceCode + '</span>' + copyBtn(d.deviceCode, 'نسخ كود الجهاز')
+          + '<span class="pgrow"></span><span class="ps">' + progFull(d.program) + '</span>'
+          + '<button class="pgo" onclick="act(\'' + d.deviceCode + '\',\'approve\',this)">فعّل</button></div>';
+      });
+      p.trs.forEach(function (t) {
+        h += '<div class="prow"><span class="pk tr">تجربة</span>'
+          + '<span class="pw">' + esc(t.name || 'عميل تجريبي') + '</span>'
+          + (t.phone ? '<span class="ps" dir="ltr">' + t.phone + '</span>' : '')
+          + '<span class="code">' + t.deviceCode + '</span>' + copyBtn(t.deviceCode, 'نسخ كود الجهاز')
+          + '<span class="pgrow"></span><span class="ps">' + progFull(t.program) + '</span>'
+          + '<button class="pgo tr" onclick="trialDone(\'' + t.id + '\',this)">فعّل</button></div>';
+      });
+    }
+    if (document.documentElement.classList.contains('inapp')) {
+      var allDev = STATE.devices || [];
+      var aOn = allDev.filter(function (d) { return d.status === 'active'; }).length;
+      var aSt = allDev.filter(function (d) { return d.status === 'stopped' || d.status === 'locked'; }).length;
+      var aTr = (STATE.trials || []).filter(function (t) { return (t.status || 'trial') === 'trial'; }).length;
+      h += '<div class="pcnt"><div class="ok"><b>' + aOn + '</b><span>مفعّل</span></div>'
+        + '<div class="stop"><b>' + aSt + '</b><span>موقوف</span></div>'
+        + '<div class="tr"><b>' + aTr + '</b><span>تجارب شغالة</span></div></div>';
+    }
+    box.innerHTML = h;
+    box.style.display = '';
+  }
+
   function render() {
     document.body.setAttribute('data-view', STATE.view || '');
     var _te=document.getElementById("tempty"); if(_te) _te.style.display="none";
+    var _pb=document.getElementById("pend"); if(_pb && STATE.view!=="devices") _pb.style.display="none";
     var _ds=document.getElementById("dashsum"); if(_ds) _ds.style.display="none";
     var _tt=document.getElementById("trTop"); if(_tt) _tt.style.display = (STATE.view==='trials') ? '' : 'none';
     var _cb=document.getElementById("cards"); if(_cb && STATE.view!=="trial-requests"){ _cb.className="cards"; _cb.innerHTML=""; }
@@ -1791,9 +1915,11 @@
     var pending = tabDevs.filter(function (d) { return d.status === 'pending'; }).length;
     var active = tabDevs.filter(function (d) { return d.status === 'active'; }).length;
     var stopped = tabDevs.filter(function (d) { return d.status === 'stopped' || d.status === 'locked'; }).length;
+    var trActive = (STATE.trials || []).filter(function (t) { return (t.status || 'trial') === 'trial'; }).length;
     document.getElementById('stats').innerHTML =
-      stat(tabDevs.length, 'أجهزة') + stat(pending, 'مستني موافقة') + stat(active, 'مفعّل') + stat(stopped, 'موقوف/مقفول');
+      stat(active, 'مفعّل') + stat(stopped, 'موقوف') + stat(trActive, 'تجارب شغالة') + stat(tabDevs.length, 'إجمالي الأجهزة');
 
+    renderPending();
     renderCards(mine, 'dev');
     paintMobile(mine, 'dev');
     var rows = document.getElementById('rows');
