@@ -1449,7 +1449,19 @@
       },
       function (err) { if (el) el.disabled = false; toast('مش قادر أضيف: ' + err); });
   }
+  // اسم/كود الصف اللي بيتغيّر — بيتكتب جوه نافذة التأكيد
+  function trialWho(id) {
+    var t = (STATE.trials || []).filter(function (x) { return String(x.id) === String(id); })[0] || {};
+    var nm = t.name || 'بدون اسم';
+    var cd = t.deviceCode || '';
+    return { name: nm, code: cd, line: '«' + nm + '»' + (cd ? (' — ' + cd) : '') };
+  }
   function trialCodeGen(id, code, prog, el) {
+    var w = trialWho(id);
+    uiConfirm({ title: 'تفعيل دائم', ok: 'فعّل', text: 'هل تريد التفعيل؟\n' + w.line + '\nهيتولّد كود تفعيل دائم والجهاز هينتقل لأجهزتي.',
+      onOk: function () { trialCodeGenDo(id, code, prog, el); } });
+  }
+  function trialCodeGenDo(id, code, prog, el) {
     if (el) el.disabled = true;
     callApi('action=trialCode&token=' + encodeURIComponent(TOKEN) + '&program=' + encodeURIComponent(prog)
       + '&deviceCode=' + encodeURIComponent(code) + '&id=' + encodeURIComponent(id),
@@ -1483,6 +1495,14 @@
       function (err) { if (el) el.disabled = false; toast('مش قادر أحفظ كود الجهاز: ' + err); });
   }
   function trialStatus(id, st) {
+    var w = trialWho(id);
+    var stopping = (st === 'stopped');
+    uiConfirm({ title: stopping ? 'إيقاف الجهاز' : 'تشغيل الجهاز', ok: stopping ? 'أوقف' : 'شغّل', danger: stopping,
+      text: (stopping ? 'هل تريد الإيقاف؟' : 'هل تريد التشغيل؟') + '\n' + w.line + '\n'
+        + (stopping ? 'البرنامج هيقف على الجهاز لحد ما تشغّله تاني.' : 'الجهاز هيرجع يشتغل عادي.'),
+      onOk: function () { trialStatusDo(id, st); } });
+  }
+  function trialStatusDo(id, st) {
     callApi('action=trialSave&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id) + '&status=' + encodeURIComponent(st),
       function (res) { if (!res || !res.ok) { toast('مش قادر أغيّر الحالة: ' + ((res && (res.error || res.err)) || '')); return; } loadTrials(); reconcile(); },
       function (err) { toast('مش قادر أغيّر الحالة: ' + err); });
@@ -1517,7 +1537,8 @@
       function (err) { if (el) el.disabled = false; STATE.trErr = 'مش قادر أمدّد: ' + err; render(); });
   }
   function trialDone(id, el) {
-    uiConfirm({ title: 'تم الشراء', ok: 'تم', text: 'العميل ده اشترى؟\nهينتقل من العملاء التجريبيين لأجهزتي.',
+    var wm = trialWho(id);
+    uiConfirm({ title: 'نقل الجهاز', ok: 'انقل', text: 'هل تريد نقل الجهاز؟\n' + wm.line + '\nهينتقل من العملاء التجريبيين لأجهزتي (تفعيل دائم).',
       onOk: function () { doDone(); } });
     return;
     function doDone() {
@@ -1554,7 +1575,8 @@
     }
   }
   function trialDel(id, el) {
-    uiConfirm({ title: 'حذف عميل تجريبي', danger: true, ok: 'تأكيد الحذف', cancel: 'إلغاء', text: 'حذف العميل ده من القايمة؟\nهيروح سلة المحذوفات وينفع ترجّعه.',
+    var wd = trialWho(id);
+    uiConfirm({ title: 'حذف عميل تجريبي', danger: true, ok: 'احذف', cancel: 'إلغاء', text: 'هل تريد الحذف؟\n' + wd.line + '\nهيروح سلة المحذوفات وينفع ترجّعه.',
       onOk: function () { doDel(); } });
     return;
     function doDel() {
