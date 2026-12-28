@@ -1425,13 +1425,15 @@
       if (!res || !res.ok) { toast('مش قادر أقرأ السجل: ' + ((res && (res.error || res.err)) || '')); return; }
       var t = (STATE.trials || []).filter(function (x) { return String(x.id) === String(id); })[0] || {};
       var rows = (res.codes || []).map(function (c) {
+        var pn = progName(c.program || prog || t.program);
         if (c.type === 'move') {
-          var fromL = { requests: 'الطلبات التسويقية', trials: 'العملاء التجريبيين', awaiting: 'مستني كود الجهاز' }[c.from] || c.from || '';
+          var fromL = c.from === 'app' ? 'قيد جديد'
+            : ({ requests: 'الطلبات التسويقية', trials: 'العملاء التجريبيين', awaiting: 'مستني كود الجهاز' }[c.from] || c.from || '');
           var toL = { trials: 'العملاء التجريبيين', devices: 'أجهزتي' }[c.to] || c.to || '';
-          return '<div class="lgrow"><div class="lgt"><b>نقل: ' + esc(fromL) + ' → ' + esc(toL) + '</b><span class="muted">' + fmtDT(c.at) + '</span></div>'
-            + '<div class="lgc"><span class="chip act">اتنقل</span></div></div>';
+          return '<div class="lgrow"><div class="lgt"><b>' + esc(fromL) + ' — ' + esc(pn) + ' ← ' + esc(toL) + '</b><span class="muted">' + fmtDT(c.at) + '</span></div>'
+            + '<div class="lgc"><span class="chip act">' + (c.from === 'app' ? 'اتسجل' : 'اتنقل') + '</span></div></div>';
         }
-        var type = c.type === 'extension' ? ('تمديد ' + c.count + ' فاتورة') : 'كود تفعيل دائم';
+        var type = (c.type === 'extension' ? ('تمديد ' + c.count + ' فاتورة') : 'كود تفعيل دائم') + ' — ' + pn;
         var st = c.type === 'extension' ? (c.used ? 'اتستخدم' : 'لسه ماستعملش') : 'متولد';
         return '<div class="lgrow"><div class="lgt"><b>' + type + '</b><span class="muted">' + fmtDT(c.at) + '</span></div>'
           + '<div class="lgc"><span class="code" dir="ltr">' + (c.code || '—') + '</span>'
