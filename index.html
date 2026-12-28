@@ -212,6 +212,11 @@
     #bellBtn:hover{border-color:#f5bd6b}
     .side .sideout{margin-top:2px;width:100%;justify-content:center;color:#ffb3a6;border-color:#4a2a2a;background:#1b1113}
     .side .sideout:hover{border-color:#ff7a66}
+    .sumcard.clickable .sumhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .sumcard.clickable .chev{font-size:16px;line-height:1;opacity:.55;transform:translateY(-1px)}
+    .sumcard.clickable:hover .chev{opacity:1;color:#2ad8d8}
+    .sumcard.clickable{cursor:pointer;transition:border-color .15s ease}
+    .sumcard.clickable:hover{border-color:#2ad8d8}
     .pendmore{display:flex;justify-content:flex-end;padding:10px 2px 2px}
     .pendbox{cursor:pointer;transition:border-color .15s ease}
     .pendbox:hover{border-color:#2ad8d8}
@@ -1825,10 +1830,19 @@
     var fresh = reqs.filter(function (r) { return r.status !== 'تم'; }).length;
     var ds = document.getElementById('dashsum');
     if (ds) {
-      ds.innerHTML = '<div class="sumcard"><div class="sumhd">الأجهزة حسب البرنامج</div>' + (per || '<div class="drowsum"><span>مفيش برامج</span><b>0</b></div>') + '</div>'
-        + '<div class="sumcard"><div class="sumhd">الطلبات التسويقية</div>'
+      var trAll = STATE.trials || [];
+      var trTrial = trAll.filter(function (t) { return (t.status || 'trial') === 'trial'; }).length;
+      var trAct = trAll.filter(function (t) { return t.status === 'activated'; }).length;
+      var trStop = trAll.filter(function (t) { return t.status === 'stopped'; }).length;
+      ds.innerHTML = '<div class="sumcard clickable" onclick="pick(\'devices\')" title="افتح أجهزتي"><div class="sumhd">الأجهزة حسب البرنامج<span class="chev" aria-hidden="true">‹</span></div>' + (per || '<div class="drowsum"><span>مفيش برامج</span><b>0</b></div>') + '</div>'
+        + '<div class="sumcard clickable" onclick="pick(\'trial-requests\')" title="افتح الطلبات التسويقية"><div class="sumhd">الطلبات التسويقية<span class="chev" aria-hidden="true">‹</span></div>'
         + '<div class="drowsum"><span>لسه جديدة</span><b>' + fresh + '</b></div>'
-        + '<div class="drowsum"><span>اتواصل معاه</span><b>' + (reqs.length - fresh) + '</b></div></div>';
+        + '<div class="drowsum"><span>اتواصل معاه</span><b>' + (reqs.length - fresh) + '</b></div></div>'
+        + '<div class="sumcard clickable" onclick="pick(\'trials\')" title="افتح العملاء التجريبيين"><div class="sumhd">العملاء التجريبيين<span class="chev" aria-hidden="true">‹</span></div>'
+        + '<div class="drowsum"><span>إجمالي</span><b>' + trAll.length + '</b></div>'
+        + '<div class="drowsum"><span>تجريبية</span><b>' + trTrial + '</b></div>'
+        + '<div class="drowsum"><span>مفعّلة</span><b>' + trAct + '</b></div>'
+        + '<div class="drowsum"><span>موقوفة</span><b>' + trStop + '</b></div></div>';
       ds.style.display = 'block';
     }
   }
