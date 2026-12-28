@@ -1838,18 +1838,19 @@
     var fresh = reqs.filter(function (r) { return r.status !== 'تم'; }).length;
     var ds = document.getElementById('dashsum');
     if (ds) {
-      var trAll = STATE.trials || [];
+      /* العملاء المتفعّلين بيتحسبوا في «أجهزتي» بس — مش في أرقام التجريبيين */
+      var trAll = (STATE.trials || []).filter(function (t) { return !t.convertedAt && t.status !== 'activated'; });
       var trTrial = trAll.filter(function (t) { return (t.status || 'trial') === 'trial'; }).length;
-      var trAct = trAll.filter(function (t) { return t.status === 'activated'; }).length;
+      var trAwait = trAll.filter(function (t) { return t.status === 'awaiting'; }).length;
       var trStop = trAll.filter(function (t) { return t.status === 'stopped'; }).length;
       ds.innerHTML = '<div class="sumcard clickable" onclick="pick(\'devices\')" title="افتح أجهزتي"><div class="sumhd">الأجهزة حسب البرنامج<span class="chev" aria-hidden="true">‹</span></div>' + (per || '<div class="drowsum"><span>مفيش برامج</span><b>0</b></div>') + '</div>'
         + '<div class="sumcard clickable" onclick="pick(\'trial-requests\')" title="افتح الطلبات التسويقية"><div class="sumhd">الطلبات التسويقية<span class="chev" aria-hidden="true">‹</span></div>'
         + '<div class="drowsum"><span>لسه جديدة</span><b>' + fresh + '</b></div>'
         + '<div class="drowsum"><span>اتواصل معاه</span><b>' + (reqs.length - fresh) + '</b></div></div>'
         + '<div class="sumcard clickable" onclick="pick(\'trials\')" title="افتح العملاء التجريبيين"><div class="sumhd">العملاء التجريبيين<span class="chev" aria-hidden="true">‹</span></div>'
-        + '<div class="drowsum"><span>إجمالي</span><b>' + trAll.length + '</b></div>'
+        + '<div class="drowsum"><span>إجمالي التجارب</span><b>' + trAll.length + '</b></div>'
         + '<div class="drowsum"><span>تجريبية</span><b>' + trTrial + '</b></div>'
-        + '<div class="drowsum"><span>مفعّلة</span><b>' + trAct + '</b></div>'
+        + '<div class="drowsum"><span>مستني كود الجهاز</span><b>' + trAwait + '</b></div>'
         + '<div class="drowsum"><span>موقوفة</span><b>' + trStop + '</b></div></div>';
       ds.style.display = 'block';
     }
