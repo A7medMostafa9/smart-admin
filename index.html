@@ -1430,7 +1430,7 @@
           var fromL = c.from === 'app' ? 'قيد جديد'
             : ({ requests: 'الطلبات التسويقية', trials: 'العملاء التجريبيين', awaiting: 'مستني كود الجهاز' }[c.from] || c.from || '');
           var toL = { trials: 'العملاء التجريبيين', devices: 'أجهزتي' }[c.to] || c.to || '';
-          return '<div class="lgrow"><div class="lgt"><b>' + esc(fromL) + ' — ' + esc(pn) + ' ← ' + esc(toL) + '</b><span class="muted">' + fmtDT(c.at) + '</span></div>'
+          return '<div class="lgrow"><div class="lgt"><b>' + esc(fromL) + ' — ' + esc(pn) + ' إلى ' + esc(toL) + '</b><span class="muted">' + fmtDT(c.at) + '</span></div>'
             + '<div class="lgc"><span class="chip act">' + (c.from === 'app' ? 'اتسجل' : 'اتنقل') + '</span></div></div>';
         }
         var type = (c.type === 'extension' ? ('تمديد ' + c.count + ' فاتورة') : 'كود تفعيل دائم') + ' — ' + pn;
