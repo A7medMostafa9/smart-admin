@@ -28,7 +28,6 @@
     td{padding:12px 10px;font-size:13px;border-bottom:1px solid #12333f;vertical-align:middle;word-break:break-word}
     tr:last-child td{border-bottom:none}
     .code{font-weight:700;color:#8ff0ff;letter-spacing:1px;direction:ltr;display:inline-block;font-size:12px;max-width:100%;overflow-wrap:anywhere;word-break:break-all;white-space:normal}
-    #glog{min-width:0;overflow:hidden}
     #gcode{overflow-wrap:anywhere;word-break:break-all}
     .chip{border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;display:inline-block;white-space:nowrap}
     .pend{background:rgba(240,165,58,.14);color:#f0a53a;border:1px solid rgba(240,165,58,.4)}
@@ -446,7 +445,6 @@
     html.inapp #gcode{flex:1;min-height:130px;display:flex;align-items:center;justify-content:center;font-size:13.5px;line-height:1.85;border-radius:16px;padding:16px}
     html.inapp #gout .btn{height:58px;border-radius:15px;font-size:16px}
     html.inapp #gmeta{font-size:13px}
-    html.inapp #glog{flex:1 1 auto;min-height:0;overflow:auto;margin-top:12px!important;background:#0b1b29;border:1px solid #14344a;border-radius:16px;padding:12px 14px}
     html.inapp #mlist{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
     html.inapp #mlist:empty{display:none}
     html.inapp #mlist .mrow:only-child{flex:1 1 auto;justify-content:space-between;padding:18px 16px}
@@ -520,9 +518,11 @@
     .cname{color:#e8f6fb;cursor:pointer;border-bottom:1px dashed #2f6b84;text-decoration:none}
     .cname:hover{color:#7fe9e9;border-bottom-color:#7fe9e9}
     .lgfoot .or{background:#f5bd6b;color:#08202b;border-color:#f5bd6b}
-    .gen2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+    .gen2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
     @media (max-width:980px){.gen2{grid-template-columns:1fr}}
-    .gcard{background:#0b2431;border:1px solid #17465a;border-radius:16px;padding:14px}
+    .gcard{background:#0b2431;border:1px solid #17465a;border-radius:16px;padding:14px;display:flex;flex-direction:column;height:100%;min-width:0}
+    .gcard > .gnote:last-child{margin-top:auto;padding-top:10px}
+    .gcard > .gstack{flex:1 1 auto}
     .ghd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
     .ghd h3{font-size:14.5px;margin:0}
     .gtag{font-size:11px;padding:3px 9px;border-radius:9px;border:1px solid #2ad8d8;color:#7fe9e9;background:rgba(42,216,216,.08);white-space:nowrap}
@@ -722,7 +722,6 @@
           <div class="gnote">الكود بيتولد من (كود الجهاز + عدد الفواتير)، فلو نفس العدد اتستخدم قبل كده هيطلع نفس الكود — غيّر العدد. الكود بيتدخل في الجهاز مرة واحدة وبيتحرق بعدها.</div>
         </div>
       </div>
-      <div id="glog" style="margin-top:14px"></div>
     </div>
 
     <div class="clog" id="codelog" style="display:none">
@@ -999,21 +998,7 @@
       + '&action=adminCodeLog&token=' + encodeURIComponent(TOKEN)
       + '&program=' + encodeURIComponent(prog) + '&deviceCode=' + encodeURIComponent(dev)
       + '&days=' + encodeURIComponent(days) + '&code=' + encodeURIComponent(code);
-    fetch(url, { cache: 'no-store' }).then(loadCodes).catch(loadCodes);
-  }
-  function loadCodes() {
-    var url = API_URL + (API_URL.indexOf('?') > -1 ? '&' : '?') + '_=' + Date.now() + '&action=adminCodes&token=' + encodeURIComponent(TOKEN);
-    fetch(url, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
-      var d;
-      try { d = JSON.parse(t); } catch (e) { return; }
-      var box = document.getElementById('glog');
-      if (!d.ok || !d.codes || !d.codes.length) { box.innerHTML = '<p class="muted" style="font-size:12px">لسه مفيش أكواد اتولدت.</p>'; return; }
-      box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><h3 style="font-size:13px;margin:0">آخر الأكواد</h3><button class="btn" onclick="pick(\'codelog\')">السجل الكامل</button></div>' + d.codes.map(function (c) {
-        var when = fmtDT(c.at);
-        return '<div class="gitem"><span>' + when + ' · ' + (c.program === 'mixora-clients' ? 'Mixora' : 'Super Sale') + ' · ' + c.deviceCode + ' · ' + (c.days > 0 ? c.days + ' يوم' : 'دائم') + '</span>'
-          + '<span class="code" dir="ltr" style="cursor:pointer" onclick="navigator.clipboard.writeText(\'' + c.code + '\')">' + c.code + '</span></div>';
-      }).join('');
-    }).catch(function () {});
+    fetch(url, { cache: 'no-store' }).catch(function () {});
   }
   function copyCode() {
     var t = document.getElementById('gcode').textContent;
@@ -1173,7 +1158,6 @@
       document.getElementById('login').style.display = 'none';
       document.getElementById('app').style.display = 'flex';
       document.getElementById('who').textContent = 'متصل';
-      loadCodes();
       loadRequests();
       loadTrials();
       loadLicences();
