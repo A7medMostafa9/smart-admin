@@ -1464,7 +1464,7 @@
   }
   function trialCodeGen(id, code, prog, el) {
     var w = trialWho(id);
-    uiConfirm({ title: 'تفعيل دائم', ok: 'فعّل', text: 'هل تريد التفعيل؟\n' + w.line + '\nهيتولّد كود تفعيل دائم والجهاز هينتقل لأجهزتي.',
+    uiConfirm({ title: 'تفعيل دائم فوري', ok: 'فعّل', text: 'هل تريد التفعيل؟\n' + w.line + '\nهيتولّد كود التفعيل النهائي، والجهاز هيتحوّل لأجهزتي «مفعّل» على طول — مفيش خطوة «مستني موافقة».',
       onOk: function () { trialCodeGenDo(id, code, prog, el); } });
   }
   function trialCodeGenDo(id, code, prog, el) {
@@ -1473,11 +1473,12 @@
       + '&deviceCode=' + encodeURIComponent(code) + '&id=' + encodeURIComponent(id),
       function (res) {
         if (el) el.disabled = false;
-        if (!res || !res.ok || !res.activationCode) { toast('مش قادر أولّد كود: ' + ((res && (res.error || res.err)) || 'رد غير متوقع')); return; }
+        if (!res) { toast('مفيش اتصال بالسيرفر — مفيش حاجة اتغيّرت'); return; }
+        if (!res.ok || !res.activationCode) { toast('مش قادر أفعّل: ' + ((res.error || res.err) || 'رد غير متوقع') + ' — مفيش حاجة اتغيّرت'); return; }
         STATE.lastCode = res.activationCode;
         STATE.lastNote = 'كود تفعيل دائم للجهاز ' + res.deviceCode;
-        try { navigator.clipboard.writeText(res.activationCode); toast('الكود اتنسخ'); } catch (e) { toast('اتولد الكود'); }
-        loadTrials();
+        try { navigator.clipboard.writeText(res.activationCode); toast('اتفعّل دائم — الكود اتنسخ'); } catch (e) { toast('اتفعّل دائم'); }
+        loadTrials(); load();
         setTimeout(function () { openTrialLog(id, res.deviceCode, prog); }, 400);
       },
       function (err) { if (el) el.disabled = false; toast('مش قادر أولّد كود: ' + err); });
@@ -1531,7 +1532,8 @@
     callApi('action=trialExtend&token=' + encodeURIComponent(TOKEN) + '&id=' + encodeURIComponent(id) + '&count=' + encodeURIComponent(n),
       function (res) {
         if (el) el.disabled = false;
-        if (!res || !res.ok) { STATE.trErr = 'مش قادر أمدّد: ' + ((res && (res.error || res.err)) || 'رد غير متوقع'); render(); return; }
+        if (!res) { STATE.trErr = 'مفيش اتصال بالسيرفر — مفيش حاجة اتغيّرت'; render(); return; }
+        if (!res.ok) { STATE.trErr = 'مش قادر أمدّد: ' + ((res.error || res.err) || 'رد غير متوقع'); render(); return; }
         STATE.trErr = '';
         STATE.lastCode = res.activationCode || '';
         STATE.lastNote = 'تمديد ' + res.added + ' فاتورة للجهاز ' + res.deviceCode + ' · الإجمالي ' + res.extCount + ' فاتورة';
@@ -1665,8 +1667,12 @@
         return ia('حفظ كود الجهاز', BI.check, 'trialSetDev(\'' + t.id + '\',this)', 'ok')
           + delIcons;
       }
-      return ia('تم — العميل اشترى (ينقل لأجهزتي)', BI.check, 'trialDone(\'' + t.id + '\',this)', 'ok')
-        + ia('توليد كود التفعيل الدائم', BI.key, 'trialCodeGen(\'' + t.id + '\',\'' + t.deviceCode + '\',\'' + t.program + '\',this)', 'teal')
+      if (t.convertedAt) {
+        // اتفعّل خلاص: مفيش تفعيل تاني ولا تمديد (السيرفر بيرفض التمديد لصف مفعّل)
+        return ia('انسخ كود التفعيل الدائم', BI.copy, 'trialCopy(\'' + (t.code || '') + '\')', 'teal') + delIcons;
+      }
+      return ia('العميل اشترى — تفعيل دائم فوري', BI.check, 'trialCodeGen(\'' + t.id + '\',\'' + t.deviceCode + '\',\'' + t.program + '\',this)', 'ok')
+        + ia('تمديد بعدد فواتير (أونلاين)', BI.ext, 'trialExtendAsk(\'' + t.id + '\',this)', 'teal')
         + (st === 'stopped'
           ? ia('إرجاع', BI.rotate, 'trialStatus(\'' + t.id + '\',\'trial\')', 'ok')
           : ia('إيقاف', BI.pause, 'trialStatus(\'' + t.id + '\',\'stopped\')', 'warn'))
@@ -2070,6 +2076,7 @@
     ver: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v6M12 7.6v.1"/></svg>',
     cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.2" width="17" height="15" rx="2.6"/><path d="M8 3.2v4M16 3.2v4M3.5 10.2h17"/></svg>',
     check: '<svg viewBox="0 0 24 24"><path d="M5 12.4l4.6 4.6L19 7.4"/></svg>',
+    ext: '<svg viewBox="0 0 24 24"><rect x="2.8" y="6.4" width="12.6" height="13.8" rx="2.4"/><path d="M6.9 3.6v4.2M11.9 3.6v4.2M2.8 10.8h12.6"/><path d="M18.6 12.6v7M15.1 16.1h7"/></svg>',
     x: '<svg viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8"/></svg>',
     log: '<svg viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2.4"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
     key: '<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4.2"/><path d="M11 11l8.5 8.5M16.2 16.2l2-2M18.4 18.4l2-2"/></svg>',
