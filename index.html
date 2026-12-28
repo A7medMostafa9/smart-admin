@@ -1545,10 +1545,18 @@
         STATE.lastCode = res.activationCode || '';
         STATE.lastNote = 'تمديد ' + res.added + ' فاتورة للجهاز ' + res.deviceCode + ' · الإجمالي ' + res.extCount + ' فاتورة';
         closeTrialLog();
-        uiCode({ title: 'كود التمديد — لازم يتدخل في الجهاز',
-          code: res.activationCode || '',
-          note: 'تمديد ' + res.added + ' فاتورة للجهاز ' + res.deviceCode + ' · الإجمالي ' + res.extCount + ' فاتورة.\n'
-            + 'التمديد أونلاين بيتسجل على السيرفر، بس مش بيوصل للجهاز لوحده — الكود ده لازم يتدخل في شاشة التمديد جوه البرنامج عشان المدة تزيد فعليًا.' });
+        uiInfo({
+          title: 'اتمدد على السيرفر',
+          text: 'تمديد ' + res.added + ' فاتورة للجهاز ' + res.deviceCode + '\n'
+            + 'إجمالي التمديد بقى ' + res.extCount + ' فاتورة.\n\n'
+            + 'مش محتاج تدخل أي كود: البرنامج بياخد التمديد من السيرفر أول ما يتصل بالنت.',
+          ok: 'تمام',
+          extraLabel: 'كود للجهاز اللي مش على النت',
+          onExtra: function () {
+            uiCode({ title: 'كود التمديد (للجهاز اللي مش على النت)', code: res.activationCode || '',
+              note: 'استخدمه بس لو جهاز العميل مش واصل نت.\nيتدخل في شاشة التمديد جوه البرنامج، وبيشتغل أوفلاين.' });
+          }
+        });
         loadTrials();
       },
       function (err) { if (el) el.disabled = false; STATE.trErr = 'مش قادر أمدّد: ' + err; render(); });
@@ -2239,6 +2247,21 @@
     document.body.appendChild(ov);
     document.getElementById('uiNo').onclick = function () { closeUi(); };
     document.getElementById('uiYes').onclick = function () { try { navigator.clipboard.writeText(o.code || ''); } catch (e) {} toast('اتنسخ'); };
+  }
+  /* رسالة تأكيد بسيطة، وبإمكانها تحمل زرار تاني (زي «كود للجهاز اللي مش على النت») */
+  function uiInfo(o) {
+    o = o || {};
+    closeUi();
+    var ov = document.createElement('div'); ov.id = 'uiOverlay'; ov.className = 'uiover';
+    ov.innerHTML = '<div class="uicard"><div class="uihd">' + esc(o.title || '') + '</div>'
+      + '<div class="uibody" style="font-size:12.5px;color:#9fc3d2;line-height:1.9;white-space:pre-line">' + esc(o.text || '') + '</div>'
+      + '<div class="uifoot">'
+      + (o.extraLabel ? '<button class="uibtn ghost" id="uiExtra">' + esc(o.extraLabel) + '</button>' : '')
+      + '<button class="uibtn ok" id="uiOk">' + esc(o.ok || 'تمام') + '</button></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById('uiOk').onclick = function () { closeUi(); if (o.onOk) o.onOk(); };
+    var ex = document.getElementById('uiExtra');
+    if (ex) ex.onclick = function () { closeUi(); if (o.onExtra) o.onExtra(); };
   }
   function uiConfirm(o) {
     o = o || {}; if (!o.cancel) o.cancel = 'إلغاء';
