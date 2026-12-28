@@ -110,12 +110,15 @@
     .cf.wide{grid-column:span 2}
     .cf .codeln{font-size:13px;letter-spacing:.5px;direction:ltr;text-align:center}
     .shell{display:flex;align-items:stretch;min-height:100vh}
-    .side{width:236px;flex:0 0 236px;background:#08202b;border-left:1px solid #17465a;padding:16px 12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
-    .nav{display:flex;flex-direction:column;gap:4px}
-    .nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;color:#cfe9f2;text-decoration:none;font-size:12.5px;border:1px solid transparent;cursor:pointer}
-    .nav a.on{background:rgba(42,216,216,.12);border-color:rgba(42,216,216,.45);color:#fff;font-weight:600}
-    .nav a .cnt{margin-inline-start:auto;font-size:11px;color:#8fc3d4;background:#0e2c39;border:1px solid #17465a;border-radius:9px;padding:1px 7px}
-    .side .sfoot{margin-top:auto;font-size:10.5px;color:#5f8fa3;line-height:1.7}
+    .side{width:244px;flex:0 0 244px;background:#08202b;border-left:1px solid #17465a;padding:14px 12px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;height:100vh}
+    .side .brand{padding:2px 4px 12px;border-bottom:1px solid #14384a}
+    .nav{display:flex;flex-direction:column;gap:2px;background:#0a2130;border:1px solid #14384a;border-radius:14px;padding:7px}
+    .nav a{display:flex;align-items:center;gap:10px;padding:0 10px;height:40px;border-radius:10px;color:#cfe9f2;text-decoration:none;font-size:12.5px;border:1px solid transparent;border-inline-start:3px solid transparent;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+    .nav a:hover{background:rgba(255,255,255,.035)}
+    .nav a.on{background:linear-gradient(90deg,rgba(42,216,216,.18),rgba(42,216,216,.05));border-color:rgba(42,216,216,.45);border-inline-start-color:#2ad8d8;color:#fff;font-weight:700}
+    .nav a .cnt{margin-inline-start:auto;min-width:24px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-variant-numeric:tabular-nums;color:#9fd6e4;background:#0e2c39;border:1px solid #17465a;border-radius:10px;padding:0 6px}
+    .nav a.on .cnt{color:#06222a;background:#2ad8d8;border-color:#2ad8d8}
+    .side .sfoot{margin-top:auto;font-size:10.5px;color:#6f9cb0;line-height:1.7;background:#0a2130;border:1px solid #14384a;border-radius:12px;padding:9px 10px}
     #verBtn{display:none;align-items:center;gap:5px}
     html.inapp #verBtn{display:inline-flex}
     .vlbl{font-size:12px}
@@ -205,6 +208,9 @@
     }
     /* ===== بوليش بصري ===== */
     :root{--ok:#3ecb80;--warn:#f0a53a;--bad:#ff7a66;--teal:#2ad8d8;--life:#37c2a8}
+    .pendmore{display:flex;justify-content:flex-end;padding:10px 2px 2px}
+    .pendbox{cursor:pointer;transition:border-color .15s ease}
+    .pendbox:hover{border-color:#2ad8d8}
     .nav a .ic{display:inline-flex;width:18px;height:18px;flex:0 0 18px;align-items:center;justify-content:center;opacity:.85}
     .nav a.on .ic{opacity:1}
     .nav a .ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1873,10 +1879,25 @@
     return { devs: devs, trs: trs };
   }
   function progFull(k) { return k === 'mixora-clients' ? 'Mixora Clients — موبايل' : 'Super Sale — ديسكتوب'; }
+  /* «شوهد»: الخانة تختفي بعد ما يفتح الطلبات، وترجع بس لما ييجي طلب جديد */
+  function pendSeenKey() { return 'smartPendSeen_v1'; }
+  function pendSeen() { try { var a = JSON.parse(localStorage.getItem(pendSeenKey()) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function pendSeenSave(a) { try { localStorage.setItem(pendSeenKey(), JSON.stringify(a.slice(-400))); } catch (e) {} }
+  function pendItems() {
+    var p = pendList();
+    return p.devs.map(function (d) { return 'd:' + String(d.deviceCode || ''); })
+      .concat(p.trs.map(function (t) { return 't:' + String(t.id); }));
+  }
+
   function renderPending() {
     var box = document.getElementById('pend'); if (!box) return;
     if (STATE.view !== 'dash') { box.style.display = 'none'; return; }
-    var p = pendList(), n = p.devs.length + p.trs.length;
+    var p = pendList();
+    var _seen = pendSeen();
+    p.devs = p.devs.filter(function (d) { return _seen.indexOf('d:' + String(d.deviceCode || '')) < 0; });
+    p.trs = p.trs.filter(function (t) { return _seen.indexOf('t:' + String(t.id)) < 0; });
+    var n = p.devs.length + p.trs.length;
+    if (!n) { box.style.display = 'none'; return; }
     var h = '<div class="ph"><b>طلبات في انتظارك</b><span>'
       + (n ? (n + ' جديد') : 'مفيش طلبات جديدة دلوقتي') + '</span></div>';
     if (!n) {
@@ -1909,8 +1930,23 @@
         + '<div class="stop"><b>' + aSt + '</b><span>موقوف</span></div>'
         + '<div class="tr"><b>' + aTr + '</b><span>تجارب شغالة</span></div></div>';
     }
+    h += '<div class="pendmore"><button class="btn" id="pendGo" onclick="event.stopPropagation();goPending()">شوف الطلبات</button></div>';
     box.innerHTML = h;
     box.style.display = '';
+    box.style.cursor = 'pointer';
+    box.onclick = goPending;
+  }
+
+  /* الوجهة = القسم اللي فيه الصفوف المنتظرة نفسها، عشان مايفتحش قايمة فاضية */
+  function pendingTarget() {
+    var p = pendList();
+    if (p.trs.length) return 'trials';
+    if (p.devs.length) return 'devices';
+    return 'trials';
+  }
+  function goPending() {
+    pendSeenSave(pendSeen().concat(pendItems()));
+    pick(pendingTarget());
   }
 
   function render() {
