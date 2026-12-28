@@ -1567,6 +1567,44 @@
     }, function (err) { if (el) el.disabled = false; toast('مش قادر أنقل العميل: ' + err); });
     }
   }
+  /* كود فك إيقاف مؤقت من صف الجهاز نفسه: يولّده، يعرضه، ينسخه، ويشيل الإيقاف من السيرفر */
+  function cairoTomorrow() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' })
+        .format(new Date(Date.now() + 86400000));
+    } catch (e) {
+      var d = new Date(Date.now() + 86400000), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+      return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    }
+  }
+  function devUnblock(code, prog, el) {
+    var dev = cleanDev(code);
+    var row = (STATE.devices || []).filter(function (d) { return String(d.deviceCode || '').toUpperCase() === dev; })[0] || {};
+    uiConfirm({
+      title: 'كود فك إيقاف مؤقت', ok: 'طلّع الكود',
+      text: 'كود للجهاز\n' + dev + '\n\nصالح ٢٤ ساعة، يشتغل على الجهاز ده بس وأوفلاين، وبعدها يقفل لوحده.',
+      onOk: function () { doUnblock(dev, prog || row.program || 'super-sale-desktop', row.deviceName || '', el); }
+    });
+  }
+  function doUnblock(dev, prog, name, el) {
+    if (el) el.disabled = true;
+    var expU = cairoTomorrow();
+    var payload = 'u1|' + dev + '|' + expU + '|' + String(name || '');
+    callApi('a=sign&tok=' + encodeURIComponent(TOKEN) + '&p=' + encodeURIComponent(payload), function (r1) {
+      if (el) el.disabled = false;
+      if (!r1) { toast('مفيش اتصال بالسيرفر — مفيش حاجة اتغيّرت'); return; }
+      if (!r1.ok || !r1.s) { toast('مش قادر أولّد الكود: ' + ((r1.err || r1.error) || 'رد غير متوقع')); return; }
+      uiCode({
+        title: 'كود فك إيقاف مؤقت — ٢٤ ساعة',
+        code: r1.s,
+        note: 'الجهاز: ' + dev + '\nصالح لحد آخر يوم ' + expU + ' بتوقيت القاهرة.\nيتدخل في شاشة الجهاز الموقوف جوه البرنامج، وبيشتغل أوفلاين، وبعدها يقفل لوحده.'
+      });
+      try { navigator.clipboard.writeText(r1.s); toast('الكود اتنسخ'); } catch (e) {}
+      logCode(prog, dev, 1, r1.s);
+      callApi('action=adminAction&token=' + encodeURIComponent(TOKEN) + '&program=' + encodeURIComponent(prog) + '&deviceCode=' + encodeURIComponent(dev) + '&do=resume',
+        function () { load(); }, function () {});
+    }, function () { if (el) el.disabled = false; toast('مفيش اتصال بالسيرفر — مفيش حاجة اتغيّرت'); });
+  }
   function devSaveCode(from, prog) {
     var inp = document.getElementById('dcode-' + from);
     var code = cleanDev((inp && inp.value) || '');
@@ -1850,7 +1888,6 @@
         + '<div class="sumcard clickable" onclick="pick(\'trials\')" title="افتح العملاء التجريبيين"><div class="sumhd">العملاء التجريبيين<span class="chev" aria-hidden="true">‹</span></div>'
         + '<div class="drowsum"><span>إجمالي التجارب</span><b>' + trAll.length + '</b></div>'
         + '<div class="drowsum"><span>تجريبية</span><b>' + trTrial + '</b></div>'
-        + '<div class="drowsum"><span>مستني كود الجهاز</span><b>' + trAwait + '</b></div>'
         + '<div class="drowsum"><span>موقوفة</span><b>' + trStop + '</b></div></div>';
       ds.style.display = 'block';
     }
@@ -2147,6 +2184,7 @@
     cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.2" width="17" height="15" rx="2.6"/><path d="M8 3.2v4M16 3.2v4M3.5 10.2h17"/></svg>',
     check: '<svg viewBox="0 0 24 24"><path d="M5 12.4l4.6 4.6L19 7.4"/></svg>',
     ext: '<svg viewBox="0 0 24 24"><rect x="2.8" y="6.4" width="12.6" height="13.8" rx="2.4"/><path d="M6.9 3.6v4.2M11.9 3.6v4.2M2.8 10.8h12.6"/><path d="M18.6 12.6v7M15.1 16.1h7"/></svg>',
+    unlock: '<svg viewBox="0 0 24 24"><rect x="3.6" y="10.2" width="10.4" height="9.2" rx="2"/><path d="M6.4 10.2V7.8a3 3 0 016 0"/><circle cx="17.4" cy="16.2" r="3.4"/><path d="M17.4 14.7v1.7l1.2.7"/></svg>',
     x: '<svg viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8"/></svg>',
     log: '<svg viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2.4"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
     key: '<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4.2"/><path d="M11 11l8.5 8.5M16.2 16.2l2-2M18.4 18.4l2-2"/></svg>',
@@ -2243,7 +2281,9 @@
     } else if (st === 'pending') {
       out = ibtn(d, 'approve', 'موافقة', 'ok', BI.check) + ibtn(d, 'delete', 'حذف', 'no', BI.trash);
     } else if (st === 'stopped' || st === 'locked' || isRevoked(d)) {
-      out = ibtn(d, 'resume', 'تشغيل', 'ok', BI.play) + ibtn(d, 'delete', 'حذف', 'no', BI.trash);
+      out = ibtn(d, 'resume', 'تشغيل', 'ok', BI.play)
+        + '<button class="ibtn teal" title="كود فك إيقاف مؤقت (٢٤ ساعة)" aria-label="كود فك إيقاف مؤقت" onclick="devUnblock(\'' + d.deviceCode + '\',\'' + d.program + '\',this)">' + BI.unlock + '</button>'
+        + ibtn(d, 'delete', 'حذف', 'no', BI.trash);
     } else {
       out = ibtn(d, 'stop', 'إيقاف', 'warn', BI.pause) + ibtn(d, 'delete', 'حذف', 'no', BI.trash);
     }
