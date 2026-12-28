@@ -553,10 +553,10 @@
     .clsum{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:#9fc3d2}
     .clsum .b{border:1px solid #17465a;border-radius:9px;padding:2px 9px;background:#08202b}
     .cltable{overflow:auto;border:1px solid #17465a;border-radius:14px;background:#0a2029}
-    .cltable table{width:max-content;min-width:100%;border-collapse:collapse;font-size:12.5px}
+    .cltable table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12.5px}
     .cltable th{text-align:right;padding:9px 10px;color:#8fc3d4;font-weight:700;background:#0b2431;white-space:nowrap;position:sticky;top:0}
-    .cltable td{padding:9px 10px;border-top:1px solid #123243;vertical-align:middle;white-space:nowrap}
-    .cltable td.cc{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;cursor:pointer;white-space:nowrap}
+    .cltable td{padding:9px 10px;border-top:1px solid #123243;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cltable td.cc{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .clpager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:12px;font-size:12.5px;color:#9fc3d2;flex-wrap:wrap}
     .nav a[data-k="codelog"] .ic{color:#8fd0a8}
     .toastbox{position:fixed;left:16px;bottom:16px;z-index:1200;display:flex;flex-direction:column;gap:8px}
@@ -758,7 +758,7 @@
       </div>
       <div class="cltable">
         <table>
-          <thead><tr><th>التاريخ</th><th>النوع</th><th>البرنامج</th><th>العميل</th><th>كود الجهاز</th><th>الكود</th><th>اتستخدم ولا لأ</th></tr></thead>
+          <thead><tr><th style="width:14%">التاريخ</th><th style="width:12%">النوع</th><th style="width:11%">البرنامج</th><th style="width:16%">العميل</th><th style="width:19%">كود الجهاز</th><th style="width:17%">الكود</th><th style="width:11%">اتستخدم ولا لأ</th></tr></thead>
           <tbody id="clrows"></tbody>
         </table>
       </div>
@@ -1137,7 +1137,8 @@
       tb.innerHTML = st.rows.map(function (r) {
         var used = r.used
           ? '<span class="chip act">اتستخدم ✓</span>' + (r.usedAt ? '<div class="csm">' + fmtDT(r.usedAt) + '</div>' : '')
-          : ((r.kind === 'move' || r.kind === 'register') ? '<span class="muted">—</span>' : '<span class="chip">لسه ماستخدمش</span>');
+          : ((r.kind === 'move' || r.kind === 'register') ? '<span class="muted">—</span>'
+            : (r.kind === 'extension' ? '<span class="chip pend">تمديد على السيرفر</span>' : '<span class="chip">لسه ماستخدمش</span>'));
         return '<tr><td>' + fmtDT(r.at) + '</td>'
           + '<td><span class="chip ' + (CL_TONE[r.kind] || '') + '">' + (CL_LABEL[r.kind] || r.kind) + '</span></td>'
           + '<td>' + (r.program === 'mixora-clients' ? 'Mixora' : (r.program ? 'Super Sale' : '—')) + '</td>'
