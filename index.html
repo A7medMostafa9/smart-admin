@@ -700,7 +700,7 @@
             <label class="glabel" for="gdev">كود الجهاز</label>
             <input id="gdev" class="gfield" placeholder="اكتب كود الجهاز" style="text-transform:uppercase" oninput="genHint()">
             <div class="gnote" style="margin:0 0 2px">التفعيل دائم — بدون تاريخ انتهاء وبدون تجديد.</div>
-            <label id="gunbrow" class="gcheck"><input type="checkbox" id="gunb" onchange="genHint()">كود فك إيقاف مؤقت — نوع مختلف (يستخدم مرة واحدة)</label>
+            <input type="checkbox" id="gunb" style="display:none" aria-hidden="true" tabindex="-1">
             <button class="btn-primary ggen" onclick="genCode()">توليد الكود</button>
           </div>
           <p class="muted" id="ghint" style="font-size:12px;margin:10px 0 0"></p>
@@ -935,7 +935,9 @@
     var dnum = 0;
     // مفيش حقل اسم في شاشة التوليد اليدوي — الشرط القديم كان بيقرا window.name (فاضي دايمًا)
     // فكان بيمنع التوليد برسالة «اكتب اسم العميل» من غير أي حقل يكتب فيه
-    var unb = document.getElementById('gunb') && document.getElementById('gunb').checked;
+    var unbEl = document.getElementById('gunb');
+    var unb = !!(unbEl && unbEl.checked);
+    if (unbEl) unbEl.checked = false;   /* تتستهلك مرة واحدة — الزرار المخفي مش ظاهر للمستخدم */
     if (unb) {
       var outU = document.getElementById('gout'); outU.style.display = 'block';
       document.getElementById('gcode').textContent = '…';
