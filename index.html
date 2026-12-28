@@ -1413,10 +1413,40 @@
       STATE.trials = (res && res.ok && res.trials) ? res.trials : [];
       STATE.trialsErr = (res && !res.ok) ? (res.error || res.err || '') : '';
       if (STATE.view === 'trials') render();
+      loadExtBreak();
     }, function (err) {
       STATE.trialsErr = String(err);
       if (STATE.view === 'trials') render();
     });
+  }
+  // أكواد التمديد لكل جهاز (كل كود مرة واحدة) — عشان عمود «التمديد» يوضّح
+  // الممنوح فعلاً: الإجمالي + تفصيله + المسموح، ويبان لو الرقم مش زي ما متوقع
+  function loadExtBreak() {
+    callApi('action=codeLog&token=' + encodeURIComponent(TOKEN) + '&kind=extension&per=100', function (res) {
+      if (!res || !res.ok) return;
+      var map = {};
+      (res.rows || []).forEach(function (r) {
+        var d = String(r.deviceCode || '').toUpperCase();
+        if (!d) return;
+        var c = Number(r.count || 0);
+        var head = String(r.code || '').split('-')[1] || '';
+        if (!c && head) { c = 0; for (var i = 0; i < head.length; i++) { var idx = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'.indexOf(head.charAt(i)); if (idx < 0) { c = 0; break; } c = c * 32 + idx; } }
+        (map[d] = map[d] || []).push({ c: c, at: r.at || 0, used: !!r.used, code: r.code || '' });
+      });
+      STATE.extBreak = map;
+      if (STATE.view === 'trials') render();
+    }, function () {});
+  }
+  function extDetail(t) {
+    var d = String(t.deviceCode || '').toUpperCase();
+    var list = (STATE.extBreak || {})[d] || [];
+    if (!list.length) return '';
+    list = list.slice().sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
+    var parts = list.map(function (x) { return String(x.c); });
+    var sum = 0; list.forEach(function (x) { sum += Number(x.c || 0); });
+    var used = list.filter(function (x) { return x.used; }).length;
+    return '<div class="csm" title="كل كود تمديد اتصرف للجهاز ده">' + parts.join('+') + ' = ' + sum
+      + ' · المسموح ' + (10 + sum) + ' · اتحرق ' + used + '/' + list.length + '</div>';
   }
   function trDate(x) {
     try { return x ? new Date(x).toLocaleDateString('ar-EG') : '—'; } catch (e) { return '—'; }
@@ -1445,7 +1475,7 @@
       + '<div class="lgf"><b>البرنامج</b><span>' + esc(progName(pg)) + '</span></div>'
       + '<div class="lgf"><b>الحالة</b><span class="chip ' + (st === 'activated' ? 'act' : st === 'stopped' ? 'stop' : 'pend') + '">' + esc(TR_LABEL[st] || st) + '</span></div>'
       + '<div class="lgf"><b>الفواتير الممنوحة</b><span id="lgAllow">…</span></div>'
-      + '<div class="lgf"><b>التمديدات</b><span>' + (t.extCount ? (esc(String(t.extCount)) + ' فاتورة · ' + esc(String(t.extTimes || 0)) + ' مرة') : '—') + '</span></div>'
+      + '<div class="lgf"><b>التمديدات</b><span>' + (t.extCount ? (esc(String(t.extCount)) + ' فاتورة · ' + esc(String(t.extTimes || 0)) + ' مرة') : '—') + '</span>' + extDetail(t) + '</div>'
       + '<div class="lgf"><b>التسليم</b><span>' + (t.deliveredAt ? fmtDT(t.deliveredAt) : '—') + '</span></div>'
       + '</div>'
       + '<div id="lgWarn"></div>'
@@ -1834,7 +1864,7 @@
         + '<td data-l="التسليم" class="muted">' + trDate(t.deliveredAt) + '</td>'
         + '<td data-l="الحالة"><span class="chip ' + cls + '">' + (TR_LABEL[st] || st) + '</span></td>'
         + '<td data-l="التجارب">' + trialCell(t) + '</td>'
-        + '<td data-l="التمديد">' + (t.extCount ? (t.extCount + ' فاتورة · ' + (t.extTimes || 0) + ' مرة') : '—') + '</td>'
+        + '<td data-l="التمديد">' + (t.extCount ? (t.extCount + ' فاتورة · ' + (t.extTimes || 0) + ' مرة' + extDetail(t)) : '—') + '</td>'
         + '<td data-l="الكود"><span class="code" dir="ltr">' + (t.code || '—') + '</span>' + (t.code ? copyBtn(t.code, 'نسخ كود التفعيل', true) : '')
         + (t.sentAt ? ('<span class="csm" style="display:block;font-size:9px;color:#7fa9b9">اتبعت ' + fmtDT(t.sentAt) + '</span>') : '') + '</td>'
         + '<td class="acts"><div class="btns">' + actions(t) + '</div></td></tr>';
