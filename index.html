@@ -1925,7 +1925,7 @@
     var n = p.devs.length + p.trs.length;
     if (!n) { box.style.display = 'none'; return; }
     var h = '<div class="ph"><b>طلبات في انتظارك</b><span>'
-      + (n ? (n + ' جديد') : 'مفيش طلبات جديدة دلوقتي') + '</span></div>';
+      + (n ? (n + ' جديد') : 'مفيش طلبات جديدة دلوقتي') + '<span class="chev" aria-hidden="true">‹</span></span></div>';
     if (!n) {
       h += '<div class="pe">أي جهاز جديد يستنى موافقة، أو تجربة جاهزة للتفعيل، هتظهر هنا.</div>';
     } else {
@@ -1956,7 +1956,6 @@
         + '<div class="stop"><b>' + aSt + '</b><span>موقوف</span></div>'
         + '<div class="tr"><b>' + aTr + '</b><span>تجارب شغالة</span></div></div>';
     }
-    h += '<div class="pendmore"><button class="btn" id="pendGo" onclick="event.stopPropagation();goPending()">شوف الطلبات</button></div>';
     box.innerHTML = h;
     box.style.display = '';
     box.style.cursor = 'pointer';
