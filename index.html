@@ -749,8 +749,6 @@
             <option value="extension">كود فواتير (تمديد)</option>
             <option value="licence">ترخيص Mixora</option>
             <option value="unblock">كود فك إيقاف</option>
-            <option value="register">تسجيل تجربة</option>
-            <option value="move">نقل بين الأقسام</option>
           </select>
           <input class="gfield" id="clfrom" type="date" onchange="clFilter()" aria-label="من تاريخ">
           <input class="gfield" id="clto" type="date" onchange="clFilter()" aria-label="إلى تاريخ">
@@ -1093,6 +1091,16 @@
   function loadCodeLog(page) {
     var st = STATE.codelog;
     st.page = page || st.page || 1;
+    if (!st.inited) {
+      st.inited = true;
+      var d = new Date();
+      var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+      st.from = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-01';
+      st.to = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+      var f1 = document.getElementById('clfrom'), f2 = document.getElementById('clto');
+      if (f1) f1.value = st.from;
+      if (f2) f2.value = st.to;
+    }
     var url = API_URL + (API_URL.indexOf('?') > -1 ? '&' : '?') + '_=' + Date.now()
       + '&action=codeLog&token=' + encodeURIComponent(TOKEN)
       + '&page=' + st.page + '&per=' + st.per
